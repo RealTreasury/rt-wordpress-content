@@ -46,6 +46,7 @@ CHECKS=(
   test:consent-mode
   test:rt-track
   test:lead-events
+  test:book-a-call
   test:deploy-on-merge
 )
 

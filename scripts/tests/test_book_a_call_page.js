@@ -78,5 +78,105 @@ if (src) {
   check('first name only, no trailing space', new URL(run('', { first_name: 'Jane' })).searchParams.get('name') === 'Jane');
 }
 
-if (failures) { console.error(failures + ' failure(s)'); process.exit(1); }
-console.log('book-a-call page: all checks passed');
+// --- the submit handler, run end to end in a vm sandbox with a stub DOM ---
+// Runs both of the page's <script> blocks (config + IIFE), lets the gate fetch
+// render the form, fires submit, and checks the /submit payload and redirect.
+function scriptBlocks() {
+  const out = [];
+  const re = /<script>([\s\S]*?)<\/script>/g;
+  let m;
+  while ((m = re.exec(text))) out.push(m[1]);
+  return out;
+}
+
+async function runSubmit() {
+  const schema = {
+    form_id: 2,
+    mapping_id: '17',
+    consent_text: 'I agree to the privacy policy',
+    fields: [
+      { key: 'first_name', type: 'text', label: 'First name', required: true },
+      { key: 'last_name', type: 'text', label: 'Last name', required: true },
+      { key: 'email', type: 'email', label: 'Email', required: true },
+      { key: 'company', type: 'company', label: 'Company' },
+      { key: 'contact_request', type: 'radio', label: 'Contact me?', required: true,
+        options: ['Yes, please contact me', 'No thanks'] },
+    ],
+  };
+  const values = { first_name: 'Jane', last_name: 'Smith', email: 'jane@corp.com', company: 'Corp' };
+  const classList = () => ({ add() {}, remove() {} });
+  let submitHandler = null;
+  const form = {
+    addEventListener(type, fn) { if (type === 'submit') submitHandler = fn; },
+    querySelectorAll() { return []; },
+    querySelector(sel) {
+      if (sel === '[name="_rtg_hp"]') return { value: '' };
+      if (sel === '.rtg-submit-btn') return { disabled: false };
+      const m = /^\[name="([^"]+)"\](:checked)?$/.exec(sel);
+      if (!m) return null;
+      if (m[2]) return null; // no radio is checked: contact_request is hidden, not rendered
+      return Object.prototype.hasOwnProperty.call(values, m[1]) ? { value: values[m[1]], classList: classList() } : null;
+    },
+  };
+  const container = { innerHTML: '' };
+  const els = {
+    rtBacFormContainer: container,
+    rtBacForm: form,
+    rtBacConsent: { checked: true, classList: classList() },
+    rtBacResponse: { className: '', textContent: '' },
+  };
+  const document = {
+    getElementById(id) { return els[id] || null; },
+    createElement() {
+      let t = '';
+      return { appendChild(n) { t += n.data; }, get innerHTML() { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); } };
+    },
+    createTextNode(data) { return { data }; },
+  };
+  const calls = [];
+  function fetch(url, opts) {
+    calls.push({ url, opts });
+    const body = url.endsWith('/gate/book-a-call') ? schema : { success: true, redirect: 'https://example.invalid/ignored' };
+    return Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify(body)) });
+  }
+  const tracked = [];
+  const window = {
+    location: { search: '?utm_source=linkedin&utm_campaign=q1-ads', href: '' },
+    RTGLeadEvents: { getSource: () => ({ utm_source: 'linkedin' }), trackLead: (o) => tracked.push(o) },
+    console: { warn() {} },
+  };
+  const sandbox = { window, document, fetch, URLSearchParams, encodeURIComponent, JSON, Number, Object, String, Promise, console };
+  vm.createContext(sandbox);
+  for (const src of scriptBlocks()) vm.runInContext(src, sandbox);
+
+  const settle = async (cond) => { for (let i = 0; i < 50 && !cond(); i++) await new Promise(r => setImmediate(r)); };
+  await settle(() => submitHandler);
+  check('form renders from the gate schema', !!submitHandler);
+  if (!submitHandler) return;
+  check('contact_request is not rendered as a visible field', !container.innerHTML.includes('name="contact_request"'));
+
+  submitHandler({ preventDefault() {} });
+  await settle(() => window.location.href);
+
+  const submit = calls.find(c => c.url.endsWith('/submit'));
+  check('submit POSTs to /submit', !!submit && submit.opts.method === 'POST');
+  if (!submit) return;
+  const payload = JSON.parse(submit.opts.body);
+  check('payload carries form_id', payload.form_id === 2);
+  check('payload carries numeric mapping_id from the gate', payload.mapping_id === 17);
+  check("payload sends contact_request as 'Yes, please contact me'", payload.fields.contact_request === 'Yes, please contact me');
+  check('payload carries the visible fields', payload.fields.first_name === 'Jane' && payload.fields.last_name === 'Smith'
+    && payload.fields.email === 'jane@corp.com' && payload.fields.company === 'Corp');
+  check('payload carries consent and lead source', payload.consent === true && payload.source.utm_source === 'linkedin');
+  check('trackLead fires once after a successful submit', tracked.length === 1);
+  const dest = window.location.href ? new URL(window.location.href) : null;
+  check('redirects to the calendar after submit (not the /submit redirect)', !!dest && dest.origin + dest.pathname === CAL);
+  check('redirect carries name, email and utm tags', !!dest && dest.searchParams.get('name') === 'Jane Smith'
+    && dest.searchParams.get('email') === 'jane@corp.com' && dest.searchParams.get('utm_campaign') === 'q1-ads');
+}
+
+runSubmit().catch((err) => { failures += 1; console.error('FAIL: ' + file + ': submit handler threw: ' + (err && err.stack || err)); })
+  .then(() => {
+    if (failures) { console.error(failures + ' failure(s)'); process.exit(1); }
+    console.log('book-a-call page: all checks passed');
+  });

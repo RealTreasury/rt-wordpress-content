@@ -47,40 +47,31 @@ window.RTG_CONFIG = {
         -moz-osx-font-smoothing: grayscale;
     }
     .rt-bac *, .rt-bac *::before, .rt-bac *::after { box-sizing: border-box; }
-    .rt-bac img { max-width: 100%; height: auto; }
     .entry-content > .wp-block-group:has(> .rt-bac) { padding: 0; }
 
-    .rt-bac-wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
-
-    /* ---- Hero: copy left, form right; form inside the first screen at every width ---- */
-    .rt-bac-hero { background: var(--bac-black); color: var(--bac-white); padding: 56px 0 64px; }
-    .rt-bac-hero-row {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
-        grid-template-areas: "copy form" "points form";
-        grid-template-rows: auto 1fr;
-        column-gap: 56px;
-        align-items: start;
-    }
-    .rt-bac-hero-copy { grid-area: copy; }
+    /* One screen: short copy and prep on the left, the form on the right. */
+    .rt-bac-wrap { max-width: 1040px; margin: 0 auto; padding: 56px 24px 72px; }
+    .rt-bac-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); grid-template-areas: "copy form" "prep form"; grid-template-rows: auto 1fr; column-gap: 64px; align-items: start; }
+    .rt-bac-copy { grid-area: copy; }
     .rt-bac-card { grid-area: form; }
-    .rt-bac-points { grid-area: points; }
-    .rt-bac-eyebrow { margin: 0 0 14px; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--bac-rule); }
-    .rt-bac .rt-bac-h1 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; color: var(--bac-white); max-width: 17ch; text-wrap: balance; }
-    .rt-bac .rt-bac-lede { margin: 0; font-size: 1.1rem; line-height: 1.6; color: var(--bac-white); max-width: 46ch; }
-    .rt-bac-points { list-style: none; margin: 32px 0 0; padding: 0; max-width: 48ch; }
-    .rt-bac-points li { margin: 0; padding: 14px 0; border-top: 1px solid rgba(255, 255, 255, 0.18); font-size: 0.98rem; line-height: 1.55; color: var(--bac-rule); }
-    .rt-bac-points li strong { color: var(--bac-white); font-weight: 700; }
+    .rt-bac-prep { grid-area: prep; }
+
+    .rt-bac .rt-bac-h1 { margin: 0 0 16px; font-size: clamp(1.9rem, 3.2vw, 2.6rem); line-height: 1.12; font-weight: 800; letter-spacing: -0.03em; color: var(--bac-black); max-width: 18ch; text-wrap: balance; }
+    .rt-bac .rt-bac-lede { margin: 0; font-size: 1.08rem; line-height: 1.6; color: var(--bac-charcoal); max-width: 44ch; }
+
+    .rt-bac-prep { margin-top: 36px; max-width: 44ch; }
+    .rt-bac .rt-bac-prep h2 { margin: 0 0 4px; font-size: 1rem; font-weight: 700; color: var(--bac-black); }
+    .rt-bac-prep ul { margin: 0; padding: 0; list-style: none; }
+    .rt-bac-prep li { padding: 12px 0; border-top: 1px solid var(--bac-rule); font-size: 0.96rem; line-height: 1.55; color: var(--bac-charcoal); }
+    .rt-bac-prep li:first-child { border-top: 0; }
 
     /* ---- Form card ---- */
-    .rt-bac-card { min-width: 0; background: var(--bac-white); color: var(--bac-black); border-radius: 8px; padding: 30px 28px 24px; scroll-margin-top: 150px; }
-    .rt-bac .rt-bac-card-h { margin: 0 0 6px; font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; color: var(--bac-black); }
-    .rt-bac-card-sub { margin: 0 0 20px; font-size: 0.95rem; color: var(--bac-charcoal); }
-    .rt-bac-card-foot { margin: 14px 0 0; font-size: 0.82rem; color: var(--bac-gray); text-align: center; }
+    .rt-bac-card { min-width: 0; background: var(--bac-white); border: 1px solid var(--bac-rule); border-radius: 8px; padding: 28px 28px 22px; scroll-margin-top: 150px; }
+    .rt-bac .rt-bac-card-h { margin: 0 0 4px; font-size: 1.3rem; font-weight: 700; color: var(--bac-black); }
+    .rt-bac-card-sub { margin: 0 0 18px; font-size: 0.92rem; color: var(--bac-gray); }
 
     /* Field sizing: the theme pins input/select to height:40px; height:auto +
-       min-height + an explicit line-height keep the select from clipping
-       (see the guide page for the measured failure). */
+       min-height + an explicit line-height keep the select from clipping. */
     .rt-bac-form .rtg-field-group { margin-bottom: 14px; }
     .rt-bac-form label { display: block; margin-bottom: 6px; font-size: 0.9rem; font-weight: 600; color: var(--bac-black); overflow-wrap: anywhere; }
     .rt-bac-form input, .rt-bac-form select, .rt-bac-form textarea { width: 100%; min-width: 0; padding: 12px 14px; border: 1px solid #7e7e7e; border-radius: 4px; font: inherit; font-size: max(16px, 1rem); line-height: 1.4; height: auto; min-height: 48px; background: var(--bac-white); color: var(--bac-black); }
@@ -101,173 +92,45 @@ window.RTG_CONFIG = {
     .rt-bac-form .rtg-response { margin-top: 12px; font-size: 0.9rem; color: var(--bac-charcoal); }
     .rt-bac-form .rtg-response.rtg-error { color: var(--bac-black); font-weight: 700; }
 
-    /* ---- Body sections ---- */
-    .rt-bac-section { padding: 64px 0 8px; }
-    .rt-bac .rt-bac-h2 { margin: 0 0 8px; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; color: var(--bac-black); }
-    .rt-bac-intro { margin: 0 0 28px; max-width: 62ch; font-size: 1.02rem; color: var(--bac-charcoal); }
-    .rt-bac-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 40px; margin: 0; padding: 0; list-style: none; }
-    .rt-bac-cols li { padding: 18px 0 0; border-top: 2px solid var(--bac-black); }
-    .rt-bac .rt-bac-cols h3 { margin: 0 0 8px; font-size: 1.1rem; font-weight: 700; color: var(--bac-black); }
-    .rt-bac-cols p { margin: 0; font-size: 0.98rem; line-height: 1.65; color: var(--bac-charcoal); }
-
-    .rt-bac-person { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 36px; align-items: start; max-width: 900px; }
-    .rt-bac-person img { width: 180px; height: 180px; object-fit: cover; border-radius: 50%; filter: grayscale(100%); }
-    .rt-bac-person p { margin: 0 0 14px; font-size: 1.02rem; line-height: 1.7; color: var(--bac-charcoal); }
-    .rt-bac-person a { color: var(--bac-black); text-decoration: underline; text-underline-offset: 2px; }
-
-    .rt-bac-steps { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 20px; }
-    .rt-bac-steps li { padding-top: 12px; border-top: 1px solid var(--bac-rule); font-size: 0.92rem; line-height: 1.5; color: var(--bac-charcoal); }
-    .rt-bac-steps b { display: block; font-size: 1.6rem; font-weight: 800; color: var(--bac-black); line-height: 1.1; }
-    .rt-bac-more { margin: 20px 0 0; font-size: 0.98rem; }
-    .rt-bac-more a { color: var(--bac-black); text-decoration: underline; text-underline-offset: 2px; }
-
-    .rt-bac-faq { max-width: 820px; }
-    .rt-bac-faq details { border-top: 1px solid var(--bac-rule); }
-    .rt-bac-faq details:last-child { border-bottom: 1px solid var(--bac-rule); }
-    .rt-bac-faq summary { cursor: pointer; padding: 16px 24px 16px 0; font-weight: 600; color: var(--bac-black); }
-    .rt-bac-faq summary:focus-visible { outline: 2px solid var(--bac-black); outline-offset: 3px; }
-    .rt-bac-faq p { margin: 0 0 18px; color: var(--bac-charcoal); line-height: 1.7; }
-
-    .rt-bac-closer { margin-top: 72px; background: var(--bac-black); padding: 48px 0; text-align: center; }
-    .rt-bac .rt-bac-closer h2 { margin: 0 0 18px; font-size: 1.6rem; font-weight: 700; color: var(--bac-white); }
-    .rt-bac .rt-bac-closer a { display: inline-block; padding: 15px 32px; border: 1px solid var(--bac-white); border-radius: 4px; color: var(--bac-white); font-weight: 700; text-decoration: none; }
-    .rt-bac .rt-bac-closer a:hover { background: var(--bac-white); color: var(--bac-black); }
-
-    @media (max-width: 980px) {
-        .rt-bac-hero-row { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "form" "points"; grid-template-rows: auto; }
-        .rt-bac-hero-copy { margin-bottom: 24px; }
-        .rt-bac-card { max-width: 560px; }
-        .rt-bac .rt-bac-h1, .rt-bac .rt-bac-lede { max-width: none; }
-        .rt-bac-cols { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-        .rt-bac-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-    }
-    @media (max-width: 768px) {
-        .rt-bac-hero { padding: 28px 0 40px; }
-        .rt-bac .rt-bac-h1 { font-size: 1.9rem; }
-        .rt-bac .rt-bac-lede { font-size: 1.02rem; }
+    @media (max-width: 900px) {
+        .rt-bac-wrap { padding: 28px 16px 48px; }
+        .rt-bac-row { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "form" "prep"; grid-template-rows: auto; }
+        .rt-bac-copy { margin-bottom: 24px; }
+        .rt-bac .rt-bac-h1, .rt-bac .rt-bac-lede, .rt-bac-prep { max-width: none; }
+        .rt-bac-card { padding: 22px 18px 18px; }
+        .rt-bac-prep { margin-top: 32px; }
         .site-main > article:has(.rt-bac) { padding-inline: 0 !important; }
-        .rt-bac-wrap { padding: 0 16px; }
-        .rt-bac-card { padding: 22px 18px 20px; }
-        .rt-bac-section { padding-top: 48px; }
-        .rt-bac-person { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-        .rt-bac-person img { width: 120px; height: 120px; }
-        .rt-bac-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .rt-bac-closer { margin-top: 56px; }
     }
 </style>
 
 <div class="rt-bac">
+  <div class="rt-bac-wrap">
+    <div class="rt-bac-row">
 
-  <section class="rt-bac-hero" aria-labelledby="rt-bac-h1">
-    <div class="rt-bac-wrap">
-      <div class="rt-bac-hero-row">
+      <div class="rt-bac-copy">
+        <h1 class="rt-bac-h1">Book a 30-minute call with Tracey Knight</h1>
+        <p class="rt-bac-lede">An independent conversation about your treasury technology: where you are, your realistic options, and what we would do next. Real Treasury takes no vendor fees for recommendations, and the call is free.</p>
+      </div>
 
-        <div class="rt-bac-hero-copy">
-          <p class="rt-bac-eyebrow">Real Treasury &middot; Independent treasury technology advisors</p>
-          <h1 id="rt-bac-h1" class="rt-bac-h1">Talk through your treasury technology decision with someone who isn&rsquo;t selling you a system.</h1>
-          <p class="rt-bac-lede">Book 30 minutes with Tracey Knight, a Principal at Real Treasury. Tell us where you are &mdash; early research, an active TMS selection, or an implementation underway &mdash; and we&rsquo;ll tell you plainly what we would do next. There is no cost for the call.</p>
+      <div class="rt-bac-card" id="book" role="region" aria-labelledby="rt-bac-card-h">
+        <h2 id="rt-bac-card-h" class="rt-bac-card-h">Your details</h2>
+        <p class="rt-bac-card-sub">Next, you&rsquo;ll pick a time on Tracey&rsquo;s calendar.</p>
+        <div class="rt-bac-form">
+          <div id="rtBacFormContainer"><p>Loading form&hellip;</p></div>
         </div>
+      </div>
 
-        <div class="rt-bac-card" id="book" role="region" aria-labelledby="rt-bac-card-h">
-          <h2 id="rt-bac-card-h" class="rt-bac-card-h">Book a 30-minute call</h2>
-          <p class="rt-bac-card-sub">Two steps: tell us who you are, then pick a time on Tracey&rsquo;s calendar.</p>
-          <div class="rt-bac-form">
-            <div id="rtBacFormContainer"><p>Loading form&hellip;</p></div>
-          </div>
-          <p class="rt-bac-card-foot">Step 2 opens Tracey&rsquo;s calendar.</p>
-        </div>
-
-        <ul class="rt-bac-points">
-          <li><strong>Vendor-independent.</strong> We take no vendor fees for recommendations, so the advice is about your fit, not a referral.</li>
-          <li><strong>A method, not opinions.</strong> Our ERR NOT selection process takes you from education to a confident decision.</li>
-          <li><strong>On your side after the contract.</strong> Our IV&amp;V service keeps an independent reviewer on your implementation through go-live.</li>
+      <div class="rt-bac-prep">
+        <h2>To get the most from the 30 minutes</h2>
+        <ul>
+          <li>Your current setup: the systems, banks and spreadsheets your team works in today.</li>
+          <li>What&rsquo;s prompting the conversation, and any timeline you&rsquo;re working to.</li>
+          <li>Any shortlist, vendor proposals or RFP you already have.</li>
         </ul>
-
       </div>
-    </div>
-  </section>
 
-  <section class="rt-bac-section" aria-labelledby="rt-bac-bring">
-    <div class="rt-bac-wrap">
-      <h2 id="rt-bac-bring" class="rt-bac-h2">What to bring to the call</h2>
-      <p class="rt-bac-intro">Wherever you are in the process, 30 minutes is enough to frame the decision and agree on a next step.</p>
-      <ul class="rt-bac-cols">
-        <li>
-          <h3>Starting to look</h3>
-          <p>Spreadsheets and bank portals are running out of road. You want to understand the market segments, realistic options and the questions to ask before you talk to vendors.</p>
-        </li>
-        <li>
-          <h3>Selecting a system</h3>
-          <p>You have a shortlist, or a pile of proposals that don&rsquo;t line up. You want requirements-driven, apples-to-apples demos and a decision you can defend.</p>
-        </li>
-        <li>
-          <h3>Implementing</h3>
-          <p>The contract is signed. You want someone independent checking the vendor&rsquo;s plan, testing and go-live readiness on your behalf.</p>
-        </li>
-      </ul>
     </div>
-  </section>
-
-  <section class="rt-bac-section" aria-labelledby="rt-bac-who">
-    <div class="rt-bac-wrap">
-      <h2 id="rt-bac-who" class="rt-bac-h2">Who you&rsquo;ll talk to</h2>
-      <div class="rt-bac-person">
-        <img src="https://realtreasury.com/wp-content/uploads/2025/08/TraceyHeadshot-3.webp" alt="Tracey Knight, Principal, Real Treasury" width="180" height="180" loading="lazy">
-        <div>
-          <p><strong>Tracey Knight</strong> is a treasury and finance technology expert with 30+ years in FinTech and corporate finance transformation. She has worked with thousands of organizations to modernize cash and treasury operations and improve how finance teams make technology decisions. As a founding partner of Real Treasury, Tracey helps CFOs and Treasurers run objective, requirements-driven selection processes in an increasingly crowded treasury technology marketplace.</p>
-          <p>Real Treasury is a two-person firm: Tracey and <a href="/about/">Tim Schultz</a>, CTP. We work exclusively for treasury teams, never for vendors.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="rt-bac-section" aria-labelledby="rt-bac-how">
-    <div class="rt-bac-wrap">
-      <h2 id="rt-bac-how" class="rt-bac-h2">How a selection runs: ERR NOT</h2>
-      <p class="rt-bac-intro">The same six phases on every selection, so every vendor is measured against your requirements and nothing else.</p>
-      <ol class="rt-bac-steps">
-        <li><b>E</b>Education</li>
-        <li><b>R</b>Requirements</li>
-        <li><b>R</b>RFI</li>
-        <li><b>N</b>uNique demos</li>
-        <li><b>O</b>Obvious winner</li>
-        <li><b>T</b>Transformation</li>
-      </ol>
-      <p class="rt-bac-more"><a href="/errnot/">Read how ERR NOT works</a></p>
-    </div>
-  </section>
-
-  <section class="rt-bac-section" aria-labelledby="rt-bac-faq">
-    <div class="rt-bac-wrap">
-      <h2 id="rt-bac-faq" class="rt-bac-h2">Questions</h2>
-      <div class="rt-bac-faq">
-        <details>
-          <summary>Is there a cost for the call?</summary>
-          <p>No. The 30-minute call is free and carries no obligation.</p>
-        </details>
-        <details>
-          <summary>Do vendors pay Real Treasury?</summary>
-          <p>Not for recommendations. We have no partnerships with TMS vendors that generate referral payments, commissions or implementation revenue, and we do not implement systems ourselves.</p>
-        </details>
-        <details>
-          <summary>What happens after I submit the form?</summary>
-          <p>You go straight to Tracey&rsquo;s calendar to choose a time. Your details come to us so Tracey can prepare for the call.</p>
-        </details>
-        <details>
-          <summary>We haven&rsquo;t decided to buy anything yet. Is it too early?</summary>
-          <p>No. Early is the best time to talk, before vendor conversations start shaping the requirements.</p>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <section class="rt-bac-closer" aria-label="Book a call">
-    <div class="rt-bac-wrap">
-      <h2>Ready to talk it through?</h2>
-      <a href="#book">Book a 30-minute call</a>
-    </div>
-  </section>
-
+  </div>
 </div>
 
 <script>

@@ -1,0 +1,444 @@
+<!--
+  /book-a-call/ — landing page for the LinkedIn ad campaign (November 30, 2026).
+
+  One job: collect a short RT Gate form, then send the visitor straight to
+  Tracey's Calendly with name, email and the ad's UTM tags carried across.
+
+  WordPress-native page, same pattern as treasury-tech-selection/guidebook/
+  wordpress-page.html (same-origin rt-gate, no iframe, crawlable copy).
+  No document wrapper — WordPress supplies it. Every rule is scoped under
+  .rt-bac so nothing leaks into the Astra theme or the shared header/footer.
+
+  Booking beats capture: if the RT Gate submit fails, or the form schema
+  cannot load, the visitor still reaches the calendar. A lost lead record is
+  recoverable from Calendly; a lost booking is not.
+
+  Palette is deliberately neutral (black/charcoal/gray/off-white). Purple
+  appears once: the submit button.
+
+  Release preconditions: see docs/book-a-call.md.
+-->
+<script>
+window.RTG_CONFIG = {
+    assetSlug:   'book-a-call',     // RT Gate -> Assets (created by scripts/rtg_book_a_call_apply.php)
+    redirectUrl: 'https://calendly.com/tknight-realtreasury/30min',
+    // Form-2 fields this page does not show. The value is submitted as-is so
+    // the internal notification still reads correctly ("Yes, please contact me").
+    hiddenFields: { contact_request: 'Yes, please contact me' },
+    submitLabel: 'Continue to scheduling'
+};
+</script>
+
+<style>
+    .rt-bac {
+        --bac-black: #131313;
+        --bac-charcoal: #393939;
+        --bac-gray: #6b6b6b;
+        --bac-rule: #d9d9d9;
+        --bac-off-white: #f8f8f8;
+        --bac-white: #ffffff;
+        --bac-accent: #7216f4;
+        --bac-accent-hover: #5b0acd;
+        background: var(--bac-white);
+        color: var(--bac-black);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+    .rt-bac *, .rt-bac *::before, .rt-bac *::after { box-sizing: border-box; }
+    .rt-bac img { max-width: 100%; height: auto; }
+    .entry-content > .wp-block-group:has(> .rt-bac) { padding: 0; }
+
+    .rt-bac-wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+    /* ---- Hero: copy left, form right; form inside the first screen at every width ---- */
+    .rt-bac-hero { background: var(--bac-black); color: var(--bac-white); padding: 56px 0 64px; }
+    .rt-bac-hero-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+        grid-template-areas: "copy form" "points form";
+        grid-template-rows: auto 1fr;
+        column-gap: 56px;
+        align-items: start;
+    }
+    .rt-bac-hero-copy { grid-area: copy; }
+    .rt-bac-card { grid-area: form; }
+    .rt-bac-points { grid-area: points; }
+    .rt-bac-eyebrow { margin: 0 0 14px; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--bac-rule); }
+    .rt-bac .rt-bac-h1 { margin: 0 0 18px; font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; color: var(--bac-white); max-width: 17ch; text-wrap: balance; }
+    .rt-bac .rt-bac-lede { margin: 0; font-size: 1.1rem; line-height: 1.6; color: var(--bac-white); max-width: 46ch; }
+    .rt-bac-points { list-style: none; margin: 32px 0 0; padding: 0; max-width: 48ch; }
+    .rt-bac-points li { margin: 0; padding: 14px 0; border-top: 1px solid rgba(255, 255, 255, 0.18); font-size: 0.98rem; line-height: 1.55; color: var(--bac-rule); }
+    .rt-bac-points li strong { color: var(--bac-white); font-weight: 700; }
+
+    /* ---- Form card ---- */
+    .rt-bac-card { min-width: 0; background: var(--bac-white); color: var(--bac-black); border-radius: 8px; padding: 30px 28px 24px; scroll-margin-top: 150px; }
+    .rt-bac .rt-bac-card-h { margin: 0 0 6px; font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; color: var(--bac-black); }
+    .rt-bac-card-sub { margin: 0 0 20px; font-size: 0.95rem; color: var(--bac-charcoal); }
+    .rt-bac-card-foot { margin: 14px 0 0; font-size: 0.82rem; color: var(--bac-gray); text-align: center; }
+
+    /* Field sizing: the theme pins input/select to height:40px; height:auto +
+       min-height + an explicit line-height keep the select from clipping
+       (see the guide page for the measured failure). */
+    .rt-bac-form .rtg-field-group { margin-bottom: 14px; }
+    .rt-bac-form label { display: block; margin-bottom: 6px; font-size: 0.9rem; font-weight: 600; color: var(--bac-black); overflow-wrap: anywhere; }
+    .rt-bac-form input, .rt-bac-form select, .rt-bac-form textarea { width: 100%; min-width: 0; padding: 12px 14px; border: 1px solid #7e7e7e; border-radius: 4px; font: inherit; font-size: max(16px, 1rem); line-height: 1.4; height: auto; min-height: 48px; background: var(--bac-white); color: var(--bac-black); }
+    .rt-bac-form input::placeholder { color: var(--bac-gray); opacity: 1; }
+    .rt-bac-form select { appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--bac-charcoal) 50%), linear-gradient(135deg, var(--bac-charcoal) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; padding-right: 36px; }
+    .rt-bac-form .rtg-option-group { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+    .rt-bac-form .rtg-option-group label { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; margin: 0; }
+    .rt-bac-form .rtg-consent-group { margin: 16px 0 20px; font-size: 0.85rem; color: var(--bac-charcoal); }
+    .rt-bac-form .rtg-consent-group label { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; line-height: 1.5; }
+    .rt-bac-form .rtg-consent-group a { color: var(--bac-black); text-decoration: underline; }
+    .rt-bac-form .rtg-option-group input[type="checkbox"], .rt-bac-form .rtg-option-group input[type="radio"], .rt-bac-form .rtg-consent-group input[type="checkbox"] { width: 18px; height: 18px; min-height: 0; flex: 0 0 auto; margin-top: 2px; padding: 0; border-radius: 3px; accent-color: var(--bac-black); }
+    .rt-bac-form .rtg-invalid { border: 2px solid var(--bac-black) !important; outline: 2px solid var(--bac-black); outline-offset: 1px; }
+    .rt-bac-form input:focus, .rt-bac-form select:focus { outline: 2px solid var(--bac-black); outline-offset: 2px; border-color: var(--bac-black); }
+    .rt-bac .rtg-submit-btn, .rt-bac .rt-bac-direct { display: block; width: 100%; padding: 16px 20px; border: 0; border-radius: 4px; background: var(--bac-accent); color: var(--bac-white); font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+    .rt-bac .rtg-submit-btn:hover, .rt-bac .rt-bac-direct:hover { background: var(--bac-accent-hover); color: var(--bac-white); }
+    .rt-bac .rtg-submit-btn:focus-visible, .rt-bac .rt-bac-direct:focus-visible { outline: 2px solid var(--bac-black); outline-offset: 4px; }
+    .rt-bac .rtg-submit-btn[disabled] { background: var(--bac-charcoal); cursor: wait; }
+    .rt-bac-form .rtg-response { margin-top: 12px; font-size: 0.9rem; color: var(--bac-charcoal); }
+    .rt-bac-form .rtg-response.rtg-error { color: var(--bac-black); font-weight: 700; }
+
+    /* ---- Body sections ---- */
+    .rt-bac-section { padding: 64px 0 8px; }
+    .rt-bac .rt-bac-h2 { margin: 0 0 8px; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; color: var(--bac-black); }
+    .rt-bac-intro { margin: 0 0 28px; max-width: 62ch; font-size: 1.02rem; color: var(--bac-charcoal); }
+    .rt-bac-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 40px; margin: 0; padding: 0; list-style: none; }
+    .rt-bac-cols li { padding: 18px 0 0; border-top: 2px solid var(--bac-black); }
+    .rt-bac .rt-bac-cols h3 { margin: 0 0 8px; font-size: 1.1rem; font-weight: 700; color: var(--bac-black); }
+    .rt-bac-cols p { margin: 0; font-size: 0.98rem; line-height: 1.65; color: var(--bac-charcoal); }
+
+    .rt-bac-person { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 36px; align-items: start; max-width: 900px; }
+    .rt-bac-person img { width: 180px; height: 180px; object-fit: cover; border-radius: 50%; filter: grayscale(100%); }
+    .rt-bac-person p { margin: 0 0 14px; font-size: 1.02rem; line-height: 1.7; color: var(--bac-charcoal); }
+    .rt-bac-person a { color: var(--bac-black); text-decoration: underline; text-underline-offset: 2px; }
+
+    .rt-bac-steps { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 20px; }
+    .rt-bac-steps li { padding-top: 12px; border-top: 1px solid var(--bac-rule); font-size: 0.92rem; line-height: 1.5; color: var(--bac-charcoal); }
+    .rt-bac-steps b { display: block; font-size: 1.6rem; font-weight: 800; color: var(--bac-black); line-height: 1.1; }
+    .rt-bac-more { margin: 20px 0 0; font-size: 0.98rem; }
+    .rt-bac-more a { color: var(--bac-black); text-decoration: underline; text-underline-offset: 2px; }
+
+    .rt-bac-faq { max-width: 820px; }
+    .rt-bac-faq details { border-top: 1px solid var(--bac-rule); }
+    .rt-bac-faq details:last-child { border-bottom: 1px solid var(--bac-rule); }
+    .rt-bac-faq summary { cursor: pointer; padding: 16px 24px 16px 0; font-weight: 600; color: var(--bac-black); }
+    .rt-bac-faq summary:focus-visible { outline: 2px solid var(--bac-black); outline-offset: 3px; }
+    .rt-bac-faq p { margin: 0 0 18px; color: var(--bac-charcoal); line-height: 1.7; }
+
+    .rt-bac-closer { margin-top: 72px; background: var(--bac-black); padding: 48px 0; text-align: center; }
+    .rt-bac .rt-bac-closer h2 { margin: 0 0 18px; font-size: 1.6rem; font-weight: 700; color: var(--bac-white); }
+    .rt-bac .rt-bac-closer a { display: inline-block; padding: 15px 32px; border: 1px solid var(--bac-white); border-radius: 4px; color: var(--bac-white); font-weight: 700; text-decoration: none; }
+    .rt-bac .rt-bac-closer a:hover { background: var(--bac-white); color: var(--bac-black); }
+
+    @media (max-width: 980px) {
+        .rt-bac-hero-row { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "form" "points"; grid-template-rows: auto; }
+        .rt-bac-hero-copy { margin-bottom: 24px; }
+        .rt-bac-card { max-width: 560px; }
+        .rt-bac .rt-bac-h1, .rt-bac .rt-bac-lede { max-width: none; }
+        .rt-bac-cols { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+        .rt-bac-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    }
+    @media (max-width: 768px) {
+        .rt-bac-hero { padding: 28px 0 40px; }
+        .rt-bac .rt-bac-h1 { font-size: 1.9rem; }
+        .rt-bac .rt-bac-lede { font-size: 1.02rem; }
+        .site-main > article:has(.rt-bac) { padding-inline: 0 !important; }
+        .rt-bac-wrap { padding: 0 16px; }
+        .rt-bac-card { padding: 22px 18px 20px; }
+        .rt-bac-section { padding-top: 48px; }
+        .rt-bac-person { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+        .rt-bac-person img { width: 120px; height: 120px; }
+        .rt-bac-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .rt-bac-closer { margin-top: 56px; }
+    }
+</style>
+
+<div class="rt-bac">
+
+  <section class="rt-bac-hero" aria-labelledby="rt-bac-h1">
+    <div class="rt-bac-wrap">
+      <div class="rt-bac-hero-row">
+
+        <div class="rt-bac-hero-copy">
+          <p class="rt-bac-eyebrow">Real Treasury &middot; Independent treasury technology advisors</p>
+          <h1 id="rt-bac-h1" class="rt-bac-h1">Talk through your treasury technology decision with someone who isn&rsquo;t selling you a system.</h1>
+          <p class="rt-bac-lede">Book 30 minutes with Tracey Knight, a Principal at Real Treasury. Tell us where you are &mdash; early research, an active TMS selection, or an implementation underway &mdash; and we&rsquo;ll tell you plainly what we would do next. There is no cost for the call.</p>
+        </div>
+
+        <div class="rt-bac-card" id="book" role="region" aria-labelledby="rt-bac-card-h">
+          <h2 id="rt-bac-card-h" class="rt-bac-card-h">Book a 30-minute call</h2>
+          <p class="rt-bac-card-sub">Two steps: tell us who you are, then pick a time on Tracey&rsquo;s calendar.</p>
+          <div class="rt-bac-form">
+            <div id="rtBacFormContainer"><p>Loading form&hellip;</p></div>
+          </div>
+          <p class="rt-bac-card-foot">Step 2 opens Tracey&rsquo;s calendar.</p>
+        </div>
+
+        <ul class="rt-bac-points">
+          <li><strong>Vendor-independent.</strong> We take no vendor fees for recommendations, so the advice is about your fit, not a referral.</li>
+          <li><strong>A method, not opinions.</strong> Our ERR NOT selection process takes you from education to a confident decision.</li>
+          <li><strong>On your side after the contract.</strong> Our IV&amp;V service keeps an independent reviewer on your implementation through go-live.</li>
+        </ul>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="rt-bac-section" aria-labelledby="rt-bac-bring">
+    <div class="rt-bac-wrap">
+      <h2 id="rt-bac-bring" class="rt-bac-h2">What to bring to the call</h2>
+      <p class="rt-bac-intro">Wherever you are in the process, 30 minutes is enough to frame the decision and agree on a next step.</p>
+      <ul class="rt-bac-cols">
+        <li>
+          <h3>Starting to look</h3>
+          <p>Spreadsheets and bank portals are running out of road. You want to understand the market segments, realistic options and the questions to ask before you talk to vendors.</p>
+        </li>
+        <li>
+          <h3>Selecting a system</h3>
+          <p>You have a shortlist, or a pile of proposals that don&rsquo;t line up. You want requirements-driven, apples-to-apples demos and a decision you can defend.</p>
+        </li>
+        <li>
+          <h3>Implementing</h3>
+          <p>The contract is signed. You want someone independent checking the vendor&rsquo;s plan, testing and go-live readiness on your behalf.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="rt-bac-section" aria-labelledby="rt-bac-who">
+    <div class="rt-bac-wrap">
+      <h2 id="rt-bac-who" class="rt-bac-h2">Who you&rsquo;ll talk to</h2>
+      <div class="rt-bac-person">
+        <img src="https://realtreasury.com/wp-content/uploads/2025/08/TraceyHeadshot-3.webp" alt="Tracey Knight, Principal, Real Treasury" width="180" height="180" loading="lazy">
+        <div>
+          <p><strong>Tracey Knight</strong> is a treasury and finance technology expert with 30+ years in FinTech and corporate finance transformation. She has worked with thousands of organizations to modernize cash and treasury operations and improve how finance teams make technology decisions. As a founding partner of Real Treasury, Tracey helps CFOs and Treasurers run objective, requirements-driven selection processes in an increasingly crowded treasury technology marketplace.</p>
+          <p>Real Treasury is a two-person firm: Tracey and <a href="/about/">Tim Schultz</a>, CTP. We work exclusively for treasury teams, never for vendors.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rt-bac-section" aria-labelledby="rt-bac-how">
+    <div class="rt-bac-wrap">
+      <h2 id="rt-bac-how" class="rt-bac-h2">How a selection runs: ERR NOT</h2>
+      <p class="rt-bac-intro">The same six phases on every selection, so every vendor is measured against your requirements and nothing else.</p>
+      <ol class="rt-bac-steps">
+        <li><b>E</b>Education</li>
+        <li><b>R</b>Requirements</li>
+        <li><b>R</b>RFI</li>
+        <li><b>N</b>uNique demos</li>
+        <li><b>O</b>Obvious winner</li>
+        <li><b>T</b>Transformation</li>
+      </ol>
+      <p class="rt-bac-more"><a href="/errnot/">Read how ERR NOT works</a></p>
+    </div>
+  </section>
+
+  <section class="rt-bac-section" aria-labelledby="rt-bac-faq">
+    <div class="rt-bac-wrap">
+      <h2 id="rt-bac-faq" class="rt-bac-h2">Questions</h2>
+      <div class="rt-bac-faq">
+        <details>
+          <summary>Is there a cost for the call?</summary>
+          <p>No. The 30-minute call is free and carries no obligation.</p>
+        </details>
+        <details>
+          <summary>Do vendors pay Real Treasury?</summary>
+          <p>Not for recommendations. We have no partnerships with TMS vendors that generate referral payments, commissions or implementation revenue, and we do not implement systems ourselves.</p>
+        </details>
+        <details>
+          <summary>What happens after I submit the form?</summary>
+          <p>You go straight to Tracey&rsquo;s calendar to choose a time. Your details come to us so Tracey can prepare for the call.</p>
+        </details>
+        <details>
+          <summary>We haven&rsquo;t decided to buy anything yet. Is it too early?</summary>
+          <p>No. Early is the best time to talk, before vendor conversations start shaping the requirements.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="rt-bac-closer" aria-label="Book a call">
+    <div class="rt-bac-wrap">
+      <h2>Ready to talk it through?</h2>
+      <a href="#book">Book a 30-minute call</a>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  var C = window.RTG_CONFIG || {};
+  var API_BASE = (C.wpSiteUrl || 'https://realtreasury.com') + '/wp-json/rtg/v1';
+  var ASSET_SLUG = C.assetSlug;
+  var CALENDAR_URL = C.redirectUrl || '';
+  var HIDDEN = C.hiddenFields || {};
+  var SUBMIT_LABEL = C.submitLabel || 'Continue';
+  // RT Gate's lead-events helper is enqueued in the footer, after this script
+  // runs, so it is looked up at submit time.
+  function leadEvents(){ return window.RTGLeadEvents || null; }
+  var container = document.getElementById('rtBacFormContainer');
+  if (!container) return;
+
+  function escHtml(s){ var d=document.createElement('div'); d.appendChild(document.createTextNode(s == null ? '' : String(s))); return d.innerHTML; }
+  function escAttr(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function escHtmlLinkify(s){
+    var value=String(s == null ? '' : s), out='', last=0;
+    value.replace(/https?:\/\/[^\s<>"']*[^\s<>"'.,:;)]/g, function(u, offset){
+      out += escHtml(value.slice(last, offset));
+      out += '<a href="' + escAttr(u) + '" target="_blank" rel="noopener noreferrer">' + escHtml(u) + '</a>';
+      last = offset + u.length;
+      return u;
+    });
+    return out + escHtml(value.slice(last));
+  }
+  function parseJsonOrThrow(res){ return res.text().then(function(t){ var j={}; try{j=t?JSON.parse(t):{}}catch(e){throw new Error('Invalid JSON ('+res.status+')');} if(!res.ok) throw new Error(j.message||'Request failed ('+res.status+')'); return j;}); }
+  function fieldTypeToInputType(t){ return ({ text:'text', email:'email', tel:'tel', company:'text', url:'url', number:'number', date:'date' })[t] || 'text'; }
+  function fieldAutocomplete(f){ if (f.key === 'email') return 'email'; if (f.autocomplete === false) return 'off'; if (f.key === 'first_name') return 'given-name'; if (f.key === 'last_name') return 'family-name'; return ({ email:'email', tel:'tel', company:'organization', url:'url' })[f.type] || 'on'; }
+
+  // Calendly prefill: name and email skip retyping; utm_* carry the LinkedIn
+  // campaign tags into the booking record. Only these keys are forwarded.
+  function calendarUrl(collected){
+    if (!CALENDAR_URL) return '';
+    var params = [];
+    var name = [collected.first_name || '', collected.last_name || ''].join(' ').trim();
+    if (name) params.push('name=' + encodeURIComponent(name));
+    if (collected.email) params.push('email=' + encodeURIComponent(collected.email));
+    var here = new URLSearchParams(window.location.search);
+    ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){
+      var v = here.get(k);
+      if (v) params.push(k + '=' + encodeURIComponent(v));
+    });
+    if (params.length === 0) return CALENDAR_URL;
+    return CALENDAR_URL + (CALENDAR_URL.indexOf('?') === -1 ? '?' : '&') + params.join('&');
+  }
+
+  // If the form cannot load, the page still books: one button to the calendar.
+  function renderFallback(){
+    container.innerHTML = '<a class="rt-bac-direct" href="' + escAttr(calendarUrl({})) + '">Pick a time with Tracey</a>';
+  }
+
+  // Always via /gate/{asset}: it returns this asset's own mapping_id, and the
+  // submit is scoped to that one mapping. Never submit form 2 by form_id alone:
+  // rt-gate then fans out to EVERY mapping on form 2, including the guide's,
+  // whose Resend segment would email this visitor the guide. No mapping_id, no form.
+  function fetchFormSchema(){
+    return fetch(API_BASE + '/gate/' + ASSET_SLUG).then(parseJsonOrThrow).then(function(s){
+      if (!s.mapping_id) throw new Error('RT Gate asset has no mapping');
+      return s;
+    });
+  }
+
+  function renderForm(schema){
+    var fields = (schema.fields || []).filter(function(f){ return !Object.prototype.hasOwnProperty.call(HIDDEN, f.key); });
+    var consentText = schema.consent_text || '';
+    var html = '<form id="rtBacForm" novalidate>';
+    fields.forEach(function(f){
+      var req = f.required ? ' required' : '';
+      var mark = f.required ? ' *' : '';
+      var ph = f.placeholder ? ' placeholder="' + escAttr(f.placeholder) + '"' : '';
+      var ac = ' autocomplete="' + fieldAutocomplete(f) + '"';
+      html += '<div class="rtg-field-group"><label for="rtg_' + escAttr(f.key) + '">' + escHtml(f.label) + mark + '</label>';
+      if (f.type === 'select' && f.options) {
+        html += '<select id="rtg_' + escAttr(f.key) + '" name="' + escAttr(f.key) + '"' + ac + req + '><option value="">Select...</option>';
+        f.options.forEach(function(o){ html += '<option value="' + escAttr(o) + '">' + escHtml(o) + '</option>'; });
+        html += '</select>';
+      } else if ((f.type === 'radio' || f.type === 'checkbox') && f.options) {
+        html += '<div class="rtg-option-group">';
+        f.options.forEach(function(o, i){
+          var it = f.type === 'radio' ? 'radio' : 'checkbox';
+          var nm = f.type === 'radio' ? f.key : f.key + '[]';
+          // Keep any && off lines that build HTML: WordPress texturize turns it
+          // into &#038;&#038; there, a syntax error that kills the whole script.
+          var reqAttr = '';
+          if (i === 0) { if (f.required) { reqAttr = req; } }
+          html += '<label><input type="' + it + '" name="' + escAttr(nm) + '" value="' + escAttr(o) + '"' + reqAttr + '> ' + escHtml(o) + '</label>';
+        });
+        html += '</div>';
+      } else if (f.type === 'textarea') {
+        html += '<textarea id="rtg_' + escAttr(f.key) + '" name="' + escAttr(f.key) + '"' + ph + ac + req + '></textarea>';
+      } else {
+        html += '<input type="' + fieldTypeToInputType(f.type) + '" id="rtg_' + escAttr(f.key) + '" name="' + escAttr(f.key) + '"' + ph + ac + req + '>';
+      }
+      html += '</div>';
+    });
+    if (consentText) {
+      html += '<div class="rtg-consent-group"><label><input type="checkbox" id="rtBacConsent" required> <span>' + escHtmlLinkify(consentText) + '</span></label></div>';
+    }
+    html += '<div style="position:absolute;left:-9999px;" aria-hidden="true"><label>Leave blank <input type="text" name="_rtg_hp" tabindex="-1" autocomplete="off"></label></div>';
+    html += '<button type="submit" class="rtg-submit-btn">' + escHtml(SUBMIT_LABEL) + '</button>';
+    html += '<div class="rtg-response" id="rtBacResponse" aria-live="polite" role="status"></div></form>';
+    container.innerHTML = html;
+    attachFormHandler(schema, fields);
+  }
+
+  function attachFormHandler(schema, fieldDefs){
+    var form = document.getElementById('rtBacForm');
+    if (!form) return;
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      var hp = form.querySelector('[name="_rtg_hp"]'); if (hp && hp.value) return;
+      form.querySelectorAll('.rtg-invalid').forEach(function(el){ el.classList.remove('rtg-invalid'); });
+      var valid = true;
+      var collected = {};
+      fieldDefs.forEach(function(f){
+        if (f.type === 'checkbox' && f.options) {
+          var checked = [];
+          form.querySelectorAll('[name="' + f.key + '[]"]:checked').forEach(function(cb){ checked.push(cb.value); });
+          if (f.required && checked.length === 0) { valid = false; }
+          collected[f.key] = checked.join(', ');
+        } else if (f.type === 'radio') {
+          var sel = form.querySelector('[name="' + f.key + '"]:checked');
+          var rv = sel ? sel.value : '';
+          if (f.required && !rv) { valid = false; }
+          collected[f.key] = rv;
+        } else {
+          var input = form.querySelector('[name="' + f.key + '"]');
+          if (!input) return;
+          var v = input.value.trim();
+          if (f.required && !v) { input.classList.add('rtg-invalid'); valid = false; }
+          if (f.type === 'email' && v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { input.classList.add('rtg-invalid'); valid = false; }
+          collected[f.key] = v;
+        }
+      });
+      Object.keys(HIDDEN).forEach(function(k){ collected[k] = HIDDEN[k]; });
+      var consent = document.getElementById('rtBacConsent');
+      if (consent && !consent.checked) { valid = false; consent.classList.add('rtg-invalid'); }
+      var resp = document.getElementById('rtBacResponse');
+      var btn = form.querySelector('.rtg-submit-btn');
+      if (!valid) { if (resp) { resp.className = 'rtg-response rtg-error'; resp.textContent = 'Please fill in the highlighted fields.'; } return; }
+      if (btn) btn.disabled = true;
+      if (resp) { resp.className = 'rtg-response'; resp.textContent = 'Opening Tracey’s calendar…'; }
+
+      var next = calendarUrl(collected);
+      var payload = { form_id: schema.form_id, fields: collected, consent: true, honeypot: '' };
+      if (schema.mapping_id) payload.mapping_id = Number(schema.mapping_id);
+      var LE = leadEvents();
+      payload.source = LE ? LE.getSource() : {};
+
+      fetch(API_BASE + '/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+        .then(parseJsonOrThrow)
+        .then(function(){
+          // The /submit response's redirect is ignored on purpose; the next
+          // stop is always the calendar, with the visitor's name and email.
+          if (LE) {
+            try { LE.trackLead({ formId: schema.form_id, asset: ASSET_SLUG, contactRequest: collected }); } catch (err) {}
+          }
+          window.location.href = next;
+        })
+        .catch(function(err){
+          // Booking beats capture: go to the calendar anyway.
+          if (window.console) { console.warn('RTG submit failed; continuing to calendar.', err); }
+          window.location.href = next;
+        });
+    });
+  }
+
+  if (!ASSET_SLUG) { renderFallback(); return; }
+  fetchFormSchema().then(renderForm).catch(renderFallback);
+})();
+</script>

@@ -53,6 +53,11 @@ guide-download	4202	treasury-tech-selection/guidebook/wordpress-page.html	native
 # "Guide feedback survey").
 guide-feedback	4948	treasury-tech-selection/guidebook/feedback/wordpress-page.html	native	feedback
 #
+# book-a-call: /book-a-call/, LinkedIn campaign landing page (November 30, 2026). The page is created
+# as a DRAFT by scripts/rtg_book_a_call_apply.sh --apply, which prints its id. Uncomment with
+# that id; publishing the draft stays WP Admin. See docs/book-a-call.md.
+# book-a-call	PAGE_ID	book-a-call/wordpress-page.html	native	book-a-call
+#
 # mode `verbatim`: the post's content IS the whole standalone document, spliced into the
 # wrapper and pattern refs the post already carries. For pages hand-pasted as a full
 # document that already render natively. /errnot/ loads Tailwind from a CDN in its <head>,

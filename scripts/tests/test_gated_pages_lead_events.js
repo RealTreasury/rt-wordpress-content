@@ -35,6 +35,7 @@ const PAGES = [
   // Native WordPress page: the plugin enqueues the helper on every
   // front-end page, so this one does NOT carry the <script src> tag.
   { file: 'treasury-tech-selection/guidebook/wordpress-page.html', iframe: false },
+  { file: 'book-a-call/wordpress-page.html', iframe: false },
 ];
 
 let failures = 0;

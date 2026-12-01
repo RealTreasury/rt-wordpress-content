@@ -45,7 +45,7 @@ here, treat that as a bug and fix it.
    ```bash
    bash scripts/run_checks.sh
    ```
-   It runs the twelve package-free `npm run test:*` checks and stops at the first
+   It runs the thirteen package-free `npm run test:*` checks and stops at the first
    failure. `test:build-clean` is left out because it reads `git status` and is
    red on any dirty tree; CI runs it as its own step against a clean checkout.
    `RUN_CHECKS_BUILD_CLEAN=1 bash scripts/run_checks.sh` opts it back in.
@@ -107,6 +107,13 @@ links using existing phrases rather than adding SEO copy or vendor lists.
 WordPress/Yoast owns document metadata. `verbatim` publishing preserves styles,
 scripts and font links but removes embedded head titles/meta/canonical links so
 they do not compete with WordPress. Body and SVG titles are preserved.
+
+## Campaign landing page: /book-a-call/
+
+`book-a-call/wordpress-page.html` is the LinkedIn ad landing page: RT Gate form 2 via the
+`book-a-call` asset mapping, then Tracey's Calendly. Never submit form 2 by `form_id` alone (it
+fans out to the guide mapping and its Resend email). Setup, release steps and open decisions:
+`docs/book-a-call.md`. Test: `npm run test:book-a-call`.
 
 ## Gated content — use RT Gate, not `treasury-portal-access`
 

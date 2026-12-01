@@ -25,6 +25,20 @@ LinkedIn ad campaign that, on submit, sends the visitor to Tracey's Calendly.
 gate endpoint fails (e.g. before the asset exists) the card shows a single "Pick a time with
 Tracey" button instead of the form.
 
+## Where a booking ends up
+
+- **RT Gate lead** -> rt-ai's `rt_gate_lead_sync` (every 15 min, Teams card) ->
+  `hubspot_web_sync` (every 15 min): HubSpot contact via the hidden form above, the
+  campaign in the submission's page name, and a HubSpot task for Tracey due 9:00 AM ET
+  the next business day (because `contact_request` is always "yes"). The task also catches
+  people who fill in the form but never pick a time.
+- **Calendly booking** -> Tracey's calendar -> HubSpot meeting through HubSpot's
+  calendar sync (`hs_meeting_source` BIDIRECTIONAL_SYNC), owned by Tracey and linked to
+  the attendee's contact. Checked against the December 1, 2026 HubSpot backup: all 27
+  of Tracey's Calendly-booked meetings carry attendee emails and contact associations.
+  No Calendly–HubSpot integration is involved, so the UTM tags reach HubSpot only on the
+  RT Gate path.
+
 ## Two rules that are load-bearing
 
 - **Never submit form 2 by `form_id` alone.** RT Gate then fans out to every mapping on
@@ -36,7 +50,17 @@ Tracey" button instead of the form.
 
 ## Release steps (owner)
 
-1. Review and merge the PR.
+1. Review and merge the PR, and merge rt-ai #1663 (lists `book-a-call` in
+   `config/hubspot-web-sync.json`). Then, on rt-ai-02, in `/opt/rt-ai`:
+   `python3 scripts/hubspot_web_sync.py --create-forms` (dry run) and
+   `python3 scripts/hubspot_web_sync.py --create-forms --apply`, which make the hidden
+   HubSpot form "Website - Book a call (LinkedIn)". **Do this before step 2.** The
+   15-minute HubSpot sync refuses every run once a lead carries an asset whose form is
+   missing (October 23, 2026: an unlisted AFP tour session).
+   Also publish the privacy policy, which gained a Calendly row in #955 (the page passes
+   name, email and campaign tags to Calendly). It is not on deploy-on-merge:
+   `python3 scripts/wp_publish_post.py publish privacy-policy --target production`.
+   The live page should then read "Last Updated: November 30, 2026".
 2. `scripts/rtg_book_a_call_apply.sh` (plan), then `scripts/rtg_book_a_call_apply.sh --apply`.
    Creates the asset, the mapping, and a **draft** page `book-a-call` with header/footer
    pattern refs 183/398, Yoast noindex, title and meta description. It prints the page id.

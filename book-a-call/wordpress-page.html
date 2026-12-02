@@ -48,43 +48,51 @@ window.RTG_CONFIG = {
     }
     .rt-bac *, .rt-bac *::before, .rt-bac *::after { box-sizing: border-box; }
     .entry-content > .wp-block-group:has(> .rt-bac) { padding: 0; }
+    /* Fit one viewport: the theme puts 36px on the article and a 24px block gap above us. */
+    .site-main > article:has(.rt-bac) { padding-top: 0 !important; }
+    .entry-content .rt-bac, .entry-content > .wp-block-group:has(> .rt-bac) { margin-top: 0 !important; }
 
     /* One screen: short copy and prep on the left, the form on the right. */
-    .rt-bac-wrap { max-width: 1040px; margin: 0 auto; padding: 56px 24px 72px; }
-    .rt-bac-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); grid-template-areas: "copy form" "prep form"; grid-template-rows: auto 1fr; column-gap: 64px; align-items: start; }
+    .rt-bac-wrap { max-width: 1080px; margin: 0 auto; padding: 14px 24px 32px; }
+    .rt-bac-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); grid-template-areas: "copy form" "prep form"; grid-template-rows: auto 1fr; column-gap: 48px; align-items: start; }
     .rt-bac-copy { grid-area: copy; }
     .rt-bac-card { grid-area: form; }
     .rt-bac-prep { grid-area: prep; }
 
-    .rt-bac .rt-bac-h1 { margin: 0 0 16px; font-size: clamp(1.9rem, 3.2vw, 2.6rem); line-height: 1.12; font-weight: 800; letter-spacing: -0.03em; color: var(--bac-black); max-width: 18ch; text-wrap: balance; }
+    .rt-bac .rt-bac-h1 { margin: 10px 0 12px; font-size: clamp(1.8rem, 2.8vw, 2.3rem); line-height: 1.12; font-weight: 800; letter-spacing: -0.03em; color: var(--bac-black); max-width: 18ch; text-wrap: balance; }
     .rt-bac .rt-bac-lede { margin: 0; font-size: 1.08rem; line-height: 1.6; color: var(--bac-charcoal); max-width: 44ch; }
 
-    .rt-bac-prep { margin-top: 36px; max-width: 44ch; }
+    .rt-bac-prep { margin-top: 22px; max-width: 44ch; }
     .rt-bac .rt-bac-prep h2 { margin: 0 0 8px; font-size: 1rem; font-weight: 700; color: var(--bac-black); }
     .rt-bac .rt-bac-lede-2 { margin-top: 14px; }
     .rt-bac-prep p { margin: 0; font-size: 0.98rem; line-height: 1.65; color: var(--bac-charcoal); }
 
     /* ---- Form card ---- */
-    .rt-bac-card { min-width: 0; background: var(--bac-white); border: 1px solid var(--bac-rule); border-radius: 8px; padding: 28px 28px 22px; scroll-margin-top: 150px; }
-    .rt-bac .rt-bac-card-h { margin: 0 0 4px; font-size: 1.3rem; font-weight: 700; color: var(--bac-black); }
-    .rt-bac-card-sub { margin: 0 0 18px; font-size: 0.92rem; color: var(--bac-gray); }
+    .rt-bac-card { min-width: 0; background: var(--bac-white); border: 1px solid var(--bac-rule); border-radius: 8px; padding: 16px 20px 16px; scroll-margin-top: 150px; }
+    .rt-bac .rt-bac-card-h { margin: 0 0 2px; font-size: 1.15rem; font-weight: 700; color: var(--bac-black); }
+    .rt-bac-card-sub { margin: 0 0 10px; font-size: 0.86rem; color: var(--bac-gray); }
 
     /* Field sizing: the theme pins input/select to height:40px; height:auto +
        min-height + an explicit line-height keep the select from clipping. */
-    .rt-bac-form .rtg-field-group { margin-bottom: 14px; }
-    .rt-bac-form label { display: block; margin-bottom: 6px; font-size: 0.9rem; font-weight: 600; color: var(--bac-black); overflow-wrap: anywhere; }
-    .rt-bac-form input, .rt-bac-form select, .rt-bac-form textarea { width: 100%; min-width: 0; padding: 12px 14px; border: 1px solid #7e7e7e; border-radius: 4px; font: inherit; font-size: max(16px, 1rem); line-height: 1.4; height: auto; min-height: 48px; background: var(--bac-white); color: var(--bac-black); }
+    .rt-bac-form .rtg-field-group { margin-bottom: 8px; }
+    /* First and last name share a row on wide screens (saves a field's height). */
+    #rtBacForm { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; }
+    #rtBacForm > * { grid-column: 1 / -1; }
+    #rtBacForm > .rtg-field-group:has(#rtg_first_name), #rtBacForm > .rtg-field-group:has(#rtg_last_name),
+    #rtBacForm > .rtg-field-group:has(#rtg_email), #rtBacForm > .rtg-field-group:has(#rtg_company) { grid-column: auto; }
+    .rt-bac-form label { display: block; margin-bottom: 4px; font-size: 0.85rem; font-weight: 600; color: var(--bac-black); overflow-wrap: anywhere; }
+    .rt-bac-form input, .rt-bac-form select, .rt-bac-form textarea { width: 100%; min-width: 0; padding: 8px 12px; border: 1px solid #7e7e7e; border-radius: 4px; font: inherit; font-size: max(16px, 1rem); line-height: 1.4; height: auto; min-height: 40px; background: var(--bac-white); color: var(--bac-black); }
     .rt-bac-form input::placeholder { color: var(--bac-gray); opacity: 1; }
     .rt-bac-form select { appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--bac-charcoal) 50%), linear-gradient(135deg, var(--bac-charcoal) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; padding-right: 36px; }
     .rt-bac-form .rtg-option-group { display: flex; flex-wrap: wrap; gap: 8px 16px; }
     .rt-bac-form .rtg-option-group label { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; margin: 0; }
-    .rt-bac-form .rtg-consent-group { margin: 16px 0 20px; font-size: 0.85rem; color: var(--bac-charcoal); }
+    .rt-bac-form .rtg-consent-group { margin: 4px 0 12px; font-size: 0.78rem; color: var(--bac-charcoal); }
     .rt-bac-form .rtg-consent-group label { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; line-height: 1.5; }
     .rt-bac-form .rtg-consent-group a { color: var(--bac-black); text-decoration: underline; }
     .rt-bac-form .rtg-option-group input[type="checkbox"], .rt-bac-form .rtg-option-group input[type="radio"], .rt-bac-form .rtg-consent-group input[type="checkbox"] { width: 18px; height: 18px; min-height: 0; flex: 0 0 auto; margin-top: 2px; padding: 0; border-radius: 3px; accent-color: var(--bac-black); }
     .rt-bac-form .rtg-invalid { border: 2px solid var(--bac-black) !important; outline: 2px solid var(--bac-black); outline-offset: 1px; }
     .rt-bac-form input:focus, .rt-bac-form select:focus { outline: 2px solid var(--bac-black); outline-offset: 2px; border-color: var(--bac-black); }
-    .rt-bac .rtg-submit-btn, .rt-bac .rt-bac-direct { display: block; width: 100%; padding: 16px 20px; border: 0; border-radius: 4px; background: var(--bac-accent); color: var(--bac-white); font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+    .rt-bac .rtg-submit-btn, .rt-bac .rt-bac-direct { display: block; width: 100%; padding: 12px 20px; border: 0; border-radius: 4px; background: var(--bac-accent); color: var(--bac-white); font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
     .rt-bac .rtg-submit-btn:hover, .rt-bac .rt-bac-direct:hover { background: var(--bac-accent-hover); color: var(--bac-white); }
     .rt-bac .rtg-submit-btn:focus-visible, .rt-bac .rt-bac-direct:focus-visible { outline: 2px solid var(--bac-black); outline-offset: 4px; }
     .rt-bac .rtg-submit-btn[disabled] { background: var(--bac-charcoal); cursor: wait; }
@@ -92,7 +100,8 @@ window.RTG_CONFIG = {
     .rt-bac-form .rtg-response.rtg-error { color: var(--bac-black); font-weight: 700; }
 
     @media (max-width: 900px) {
-        .rt-bac-wrap { padding: 28px 16px 48px; }
+        .rt-bac-wrap { padding: 20px 16px 40px; }
+        #rtBacForm { display: block; }
         .rt-bac-row { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "form" "prep"; grid-template-rows: auto; }
         .rt-bac-copy { margin-bottom: 24px; }
         .rt-bac .rt-bac-h1, .rt-bac .rt-bac-lede, .rt-bac-prep { max-width: none; }
@@ -108,8 +117,8 @@ window.RTG_CONFIG = {
 
       <div class="rt-bac-copy">
         <h1 class="rt-bac-h1">Planning a TMS project for 2027?</h1>
-        <p class="rt-bac-lede">If you&rsquo;re planning to select a treasury system next year, or you&rsquo;ve already chosen one or shortlisted vendors and want to validate your choice, the budget and timeline usually get locked in over the next few months. A 30-minute call with Real Treasury can help you get the plan right before they&rsquo;re set.</p>
-        <p class="rt-bac-lede rt-bac-lede-2">There&rsquo;s no charge. We&rsquo;re paid entirely by our clients and take no commissions, referral fees or kickbacks from vendors.</p>
+        <p class="rt-bac-lede">If you&rsquo;re planning to select a treasury system next year, or want to validate a choice or shortlist you already have, it&rsquo;s worth talking now. A 30-minute call with Real Treasury can help you get the plan right before it&rsquo;s set.</p>
+        <p class="rt-bac-lede rt-bac-lede-2">We are unbiased and take no commissions, referral fees or kickbacks from vendors.</p>
       </div>
 
       <div class="rt-bac-card" id="book" role="region" aria-labelledby="rt-bac-card-h">
@@ -121,7 +130,7 @@ window.RTG_CONFIG = {
       </div>
 
       <div class="rt-bac-prep">
-        <p>Bring whatever you have so far, from nothing at all to an almost-finished selection.</p>
+        <p>No matter the stage you are in, from a clean slate or fresh start to an almost-finished selection.</p>
       </div>
 
     </div>

@@ -108,12 +108,12 @@ window.RTG_CONFIG = {
 
       <div class="rt-bac-copy">
         <h1 class="rt-bac-h1">Planning a TMS project for 2027?</h1>
-        <p class="rt-bac-lede">If you&rsquo;re choosing a treasury system next year, or you&rsquo;ve already chosen one and need to get it live, the budget and timeline usually get locked in over the next few months. A 30-minute call with Tracey Knight can help you get that plan right before it&rsquo;s set.</p>
-        <p class="rt-bac-lede rt-bac-lede-2">There&rsquo;s no charge, and vendors don&rsquo;t pay us for recommendations.</p>
+        <p class="rt-bac-lede">If you&rsquo;re planning to select a treasury system next year, or you&rsquo;ve already chosen one or shortlisted vendors and want to validate your choice, the budget and timeline usually get locked in over the next few months. A 30-minute call with Real Treasury can help you get the plan right before they&rsquo;re set.</p>
+        <p class="rt-bac-lede rt-bac-lede-2">There&rsquo;s no charge. We&rsquo;re paid entirely by our clients and take no commissions, referral fees or kickbacks from vendors.</p>
       </div>
 
       <div class="rt-bac-card" id="book" role="region" aria-labelledby="rt-bac-card-h">
-        <h2 id="rt-bac-card-h" class="rt-bac-card-h">Pick a time with Tracey</h2>
+        <h2 id="rt-bac-card-h" class="rt-bac-card-h">Pick a time to talk</h2>
         <p class="rt-bac-card-sub">Add your details, then choose a slot on the calendar.</p>
         <div class="rt-bac-form">
           <div id="rtBacFormContainer"><p>Loading form&hellip;</p></div>
@@ -121,7 +121,7 @@ window.RTG_CONFIG = {
       </div>
 
       <div class="rt-bac-prep">
-        <p>Bring whatever you have so far, even if it&rsquo;s only a budget number or a go-live date someone has already promised.</p>
+        <p>Bring whatever you have so far, from nothing at all to an almost-finished selection.</p>
       </div>
 
     </div>
@@ -177,7 +177,7 @@ window.RTG_CONFIG = {
 
   // If the form cannot load, the page still books: one button to the calendar.
   function renderFallback(){
-    container.innerHTML = '<a class="rt-bac-direct" href="' + escAttr(calendarUrl({})) + '">Pick a time with Tracey</a>';
+    container.innerHTML = '<a class="rt-bac-direct" href="' + escAttr(calendarUrl({})) + '">Pick a time to talk</a>';
   }
 
   // Always via /gate/{asset}: it returns this asset's own mapping_id, and the
@@ -270,7 +270,7 @@ window.RTG_CONFIG = {
       var btn = form.querySelector('.rtg-submit-btn');
       if (!valid) { if (resp) { resp.className = 'rtg-response rtg-error'; resp.textContent = 'Please fill in the highlighted fields.'; } return; }
       if (btn) btn.disabled = true;
-      if (resp) { resp.className = 'rtg-response'; resp.textContent = 'Opening Tracey’s calendar…'; }
+      if (resp) { resp.className = 'rtg-response'; resp.textContent = 'Opening the calendar…'; }
 
       var next = calendarUrl(collected);
       var payload = { form_id: schema.form_id, fields: collected, consent: true, honeypot: '' };

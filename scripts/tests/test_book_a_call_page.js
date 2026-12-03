@@ -89,7 +89,7 @@ function scriptBlocks() {
   return out;
 }
 
-async function runSubmit() {
+async function runSubmit(failSubmit) {
   const schema = {
     form_id: 2,
     mapping_id: '17',
@@ -136,13 +136,16 @@ async function runSubmit() {
   const calls = [];
   function fetch(url, opts) {
     calls.push({ url, opts });
+    if (failSubmit && url.endsWith('/submit')) return Promise.reject(new Error('network down'));
     const body = url.endsWith('/gate/book-a-call') ? schema : { success: true, redirect: 'https://example.invalid/ignored' };
     return Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify(body)) });
   }
   const tracked = [];
+  const events = [];
   const window = {
-    location: { search: '?utm_source=linkedin&utm_campaign=q1-ads', href: '' },
+    location: { search: '?utm_source=linkedin&utm_campaign=q1-ads', href: '', pathname: '/book-a-call/' },
     RTGLeadEvents: { getSource: () => ({ utm_source: 'linkedin' }), trackLead: (o) => tracked.push(o) },
+    rtTrack: (n, p) => events.push([n, p]),
     console: { warn() {} },
   };
   const sandbox = { window, document, fetch, URLSearchParams, encodeURIComponent, JSON, Number, Object, String, Promise, console };
@@ -158,6 +161,16 @@ async function runSubmit() {
   submitHandler({ preventDefault() {} });
   await settle(() => window.location.href);
 
+  const ctaFired = events.length === 1 && events[0][0] === 'cta_click'
+    && events[0][1].cta === 'book-a-call-calendar' && events[0][1].location === '/book-a-call/';
+  if (failSubmit) {
+    check('failed submit fires cta_click (cta=book-a-call-calendar) once', ctaFired);
+    const failDest = window.location.href ? new URL(window.location.href) : null;
+    check('failed submit still redirects to the calendar', !!failDest && failDest.origin + failDest.pathname === CAL);
+    check('failed submit does not fire trackLead', tracked.length === 0);
+    return;
+  }
+  check('submit fires cta_click (cta=book-a-call-calendar) once before the redirect', ctaFired);
   const submit = calls.find(c => c.url.endsWith('/submit'));
   check('submit POSTs to /submit', !!submit && submit.opts.method === 'POST');
   if (!submit) return;
@@ -175,7 +188,8 @@ async function runSubmit() {
     && dest.searchParams.get('email') === 'jane@corp.com' && dest.searchParams.get('utm_campaign') === 'q1-ads');
 }
 
-runSubmit().catch((err) => { failures += 1; console.error('FAIL: ' + file + ': submit handler threw: ' + (err && err.stack || err)); })
+runSubmit(false).then(() => runSubmit(true))
+  .catch((err) => { failures += 1; console.error('FAIL: ' + file + ': submit handler threw: ' + (err && err.stack || err)); })
   .then(() => {
     if (failures) { console.error(failures + ' failure(s)'); process.exit(1); }
     console.log('book-a-call page: all checks passed');

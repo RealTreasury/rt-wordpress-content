@@ -36,6 +36,9 @@ const catchIdx = text.indexOf('.catch(', submitIdx);
 const catchBody = text.slice(catchIdx, text.indexOf('});', catchIdx));
 check('submit failure still goes to the calendar', catchIdx !== -1 && /goToCalendar\(next\)/.test(catchBody));
 check('schema failure renders the direct calendar button', /\.catch\(renderFallback\)/.test(text) && text.includes('rt-bac-direct'));
+const fbBody = text.slice(text.indexOf('function renderFallback'), text.indexOf('// Always via /gate/'));
+check('fallback opens the calendar inline (goToCalendar), not a link off-site',
+  /goToCalendar\(calendarUrl\(\{\}\)\)/.test(fbBody) && !/<a /.test(fbBody) && !/href/.test(fbBody));
 
 // --- WordPress texturize: && on an HTML-building line becomes &#038;&#038; ---
 const risky = text.split('\n').filter(l => l.includes('&&') && /'<|<[a-z]+ /.test(l));
@@ -174,7 +177,7 @@ async function runSubmit(failSubmit) {
     check('failed submit does not fire trackLead', tracked.length === 0);
     return;
   }
-  check('submit fires cta_click (cta=book-a-call-calendar) once before the redirect', ctaFired);
+  check('submit fires cta_click (cta=book-a-call-calendar) once when the calendar opens', ctaFired);
   const submit = calls.find(c => c.url.endsWith('/submit'));
   check('submit POSTs to /submit', !!submit && submit.opts.method === 'POST');
   if (!submit) return;

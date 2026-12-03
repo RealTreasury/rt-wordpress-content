@@ -188,9 +188,12 @@ window.RTG_CONFIG = {
     return CALENDAR_URL + (CALENDAR_URL.indexOf('?') === -1 ? '?' : '&') + params.join('&');
   }
 
-  // If the form cannot load, the page still books: one button to the calendar.
+  // If the form cannot load, the page still books: one button that opens the
+  // calendar inline, so book_call can still fire. Never a link off-site.
   function renderFallback(){
-    container.innerHTML = '<a class="rt-bac-direct" href="' + escAttr(calendarUrl({})) + '">Pick a time to talk</a>';
+    container.innerHTML = '<button type="button" class="rt-bac-direct">Pick a time to talk</button>';
+    var btn = container.querySelector('.rt-bac-direct');
+    if (btn) btn.addEventListener('click', function(){ goToCalendar(calendarUrl({})); });
   }
 
   // Always via /gate/{asset}: it returns this asset's own mapping_id, and the

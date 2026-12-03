@@ -19,7 +19,7 @@ LinkedIn ad campaign that, on submit, sends the visitor to Tracey's Calendly.
 3. Submit -> `/wp-json/rtg/v1/submit` with this asset's `mapping_id`. RT Gate stores the
    lead (with UTM source via `RTGLeadEvents.getSource()`), sends form 2's usual internal
    notification, and the page fires GA4 `generate_lead` through `trackLead()`.
-4. Visitor goes to Tracey's Calendly with `name`, `email` and the `utm_*` tags prefilled.
+4. The calendar opens inline on the page with `name`, `email` and the `utm_*` tags prefilled.
 
 **Booking beats capture.** If `/submit` fails the visitor still goes to the calendar; if the
 gate endpoint fails (e.g. before the asset exists) the card shows a single "Pick a time with
@@ -86,4 +86,4 @@ Tracey" button instead of the form.
 
 ## Booking events
 
-`book_call` does not fire for this page: the visitor leaves for Calendly by full-page redirect, so the booking-complete message never reaches the site. The page fires `cta_click` (`cta=book-a-call-calendar`) just before the redirect. Count completed bookings in Calendly.
+After submit the calendar opens inline on the page (a Calendly iframe with `embed_domain`), not by redirect, so Calendly's `calendly.event_scheduled` message reaches the site listener in `assets/php/functions.php` and `book_call` fires. The page also fires `cta_click` (`cta=book-a-call-calendar`) when the calendar opens. Calendly's own records remain the count of record.

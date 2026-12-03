@@ -71,6 +71,7 @@ window.RTG_CONFIG = {
     .rt-bac .rt-bac-lede-2 { margin-top: 14px; }
 
     /* ---- Form card ---- */
+    .rt-bac-cal { display: block; width: 100%; min-height: 700px; border: 0; }
     .rt-bac-card { min-width: 0; background: var(--bac-white); border: 1px solid var(--bac-rule); border-radius: 8px; padding: 16px 20px 16px; scroll-margin-top: 150px; }
     .rt-bac .rt-bac-card-h { margin: 0 0 2px; font-size: 1.15rem; font-weight: 700; color: var(--bac-black); }
     .rt-bac-card-sub { margin: 0 0 10px; font-size: 0.86rem; color: var(--bac-gray); }
@@ -308,15 +309,20 @@ window.RTG_CONFIG = {
     });
   }
 
-  // The visitor leaves for Calendly, so the booking-complete message that fires
-  // `book_call` never reaches this page. Record the hand-off instead.
+  // The calendar opens inline on this page, not by redirect: Calendly's
+  // `calendly.event_scheduled` message only reaches a parent page, and the
+  // site listener (assets/php/functions.php) turns it into `book_call`.
+  // `cta_click` still records the hand-off.
   function goToCalendar(url) {
     try {
       if (typeof window.rtTrack === 'function') {
         window.rtTrack('cta_click', { cta: 'book-a-call-calendar', location: window.location.pathname });
       }
     } catch (err) {}
-    window.location.href = url;
+    var src = url + (url.indexOf('?') === -1 ? '?' : '&') + 'embed_domain=' + encodeURIComponent(window.location.hostname) + '&embed_type=Inline';
+    var card = document.getElementById('rtBacFormContainer');
+    if (!card) { window.location.href = url; return; }
+    card.innerHTML = '<iframe class="rt-bac-cal" title="Pick a time to talk" src="' + escAttr(src) + '" width="100%" height="700" frameborder="0"></iframe>';
   }
 
   if (!ASSET_SLUG) { renderFallback(); return; }

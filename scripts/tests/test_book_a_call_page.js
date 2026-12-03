@@ -143,7 +143,7 @@ async function runSubmit(failSubmit) {
   const tracked = [];
   const events = [];
   const window = {
-    location: { search: '?utm_source=linkedin&utm_campaign=q1-ads', href: '', pathname: '/book-a-call/' },
+    location: { search: '?utm_source=linkedin&utm_campaign=q1-ads', href: '', pathname: '/book-a-call/', hostname: 'realtreasury.com' },
     RTGLeadEvents: { getSource: () => ({ utm_source: 'linkedin' }), trackLead: (o) => tracked.push(o) },
     rtTrack: (n, p) => events.push([n, p]),
     console: { warn() {} },
@@ -159,14 +159,18 @@ async function runSubmit(failSubmit) {
   check('contact_request is not rendered as a visible field', !container.innerHTML.includes('name="contact_request"'));
 
   submitHandler({ preventDefault() {} });
-  await settle(() => window.location.href);
+  await settle(() => /<iframe/.test(container.innerHTML));
+  const m = /<iframe[^>]* src="([^"]+)"/.exec(container.innerHTML);
+  const frameSrc = m ? m[1].replace(/&amp;/g, '&') : '';
+  check('calendar renders inline, no full-page redirect', !!frameSrc && window.location.href === '');
+  // A full-page redirect can never deliver calendly.event_scheduled to the site.
 
   const ctaFired = events.length === 1 && events[0][0] === 'cta_click'
     && events[0][1].cta === 'book-a-call-calendar' && events[0][1].location === '/book-a-call/';
   if (failSubmit) {
     check('failed submit fires cta_click (cta=book-a-call-calendar) once', ctaFired);
-    const failDest = window.location.href ? new URL(window.location.href) : null;
-    check('failed submit still redirects to the calendar', !!failDest && failDest.origin + failDest.pathname === CAL);
+    const failDest = frameSrc ? new URL(frameSrc) : null;
+    check('failed submit still opens the calendar', !!failDest && failDest.origin + failDest.pathname === CAL);
     check('failed submit does not fire trackLead', tracked.length === 0);
     return;
   }
@@ -182,9 +186,10 @@ async function runSubmit(failSubmit) {
     && payload.fields.email === 'jane@corp.com' && payload.fields.company === 'Corp');
   check('payload carries consent and lead source', payload.consent === true && payload.source.utm_source === 'linkedin');
   check('trackLead fires once after a successful submit', tracked.length === 1);
-  const dest = window.location.href ? new URL(window.location.href) : null;
-  check('redirects to the calendar after submit (not the /submit redirect)', !!dest && dest.origin + dest.pathname === CAL);
-  check('redirect carries name, email and utm tags', !!dest && dest.searchParams.get('name') === 'Jane Smith'
+  const dest = frameSrc ? new URL(frameSrc) : null;
+  check('opens the calendar inline after submit (not the /submit redirect)', !!dest && dest.origin + dest.pathname === CAL);
+  check('embed carries embed_domain and inline type', !!dest && dest.searchParams.get('embed_domain') === 'realtreasury.com' && dest.searchParams.get('embed_type') === 'Inline');
+  check('embed carries name, email and utm tags', !!dest && dest.searchParams.get('name') === 'Jane Smith'
     && dest.searchParams.get('email') === 'jane@corp.com' && dest.searchParams.get('utm_campaign') === 'q1-ads');
 }
 

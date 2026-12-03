@@ -19,11 +19,13 @@ LinkedIn ad campaign that, on submit, sends the visitor to Tracey's Calendly.
 3. Submit -> `/wp-json/rtg/v1/submit` with this asset's `mapping_id`. RT Gate stores the
    lead (with UTM source via `RTGLeadEvents.getSource()`), sends form 2's usual internal
    notification, and the page fires GA4 `generate_lead` through `trackLead()`.
-4. The calendar opens inline on the page with `name`, `email` and the `utm_*` tags prefilled.
+4. The calendar opens with `name`, `email` and the `utm_*` tags prefilled: inline on the page
+   when `rtConsent.analytics()` is true, otherwise on Calendly's own site (a redirect).
 
 **Booking beats capture.** If `/submit` fails the visitor still goes to the calendar; if the
-gate endpoint fails (e.g. before the asset exists) the card shows a single "Pick a time with
-Tracey" button instead of the form.
+gate endpoint fails (e.g. before the asset exists) the card shows a single "Pick a time to
+talk" link to the calendar instead of the form (inline on click with consent, otherwise followed
+to Calendly).
 
 ## Where a booking ends up
 
@@ -86,4 +88,4 @@ Tracey" button instead of the form.
 
 ## Booking events
 
-After submit the calendar opens inline on the page (a Calendly iframe with `embed_domain`), not by redirect, so Calendly's `calendly.event_scheduled` message reaches the site listener in `assets/php/functions.php` and `book_call` fires. The page also fires `cta_click` (`cta=book-a-call-calendar`) when the calendar opens. Calendly's own records remain the count of record.
+The Calendly iframe can set Calendly's cookies inside our page, so it is an embed under AGENTS.md "Consent and analytics": the page loads it only when `rtConsent.analytics()` is true (an Accept, or the US default). Inline, Calendly's `calendly.event_scheduled` message reaches the site listener in `assets/php/functions.php` and `book_call` fires. Without consent the visitor goes to Calendly's own site, as before the embed, and no `book_call` fires for that booking. The page fires `cta_click` (`cta=book-a-call-calendar`) when the calendar opens either way (the fallback link carries `data-rt-cta`, so the site click listener fires it). Calendly's own records remain the count of record. The cookie and privacy policies describe both paths; change them with any change here.

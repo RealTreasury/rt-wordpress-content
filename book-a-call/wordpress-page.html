@@ -1,8 +1,9 @@
 <!--
   /book-a-call/ — landing page for the LinkedIn ad campaign (November 30, 2026).
 
-  One job: collect a short RT Gate form, then send the visitor straight to
-  Tracey's Calendly with name, email and the ad's UTM tags carried across.
+  One job: collect a short RT Gate form, then open Tracey's Calendly with
+  name, email and the ad's UTM tags carried across: inline on this page with
+  analytics consent (rtConsent.analytics()), otherwise on Calendly's own site.
 
   WordPress-native page, same pattern as treasury-tech-selection/guidebook/
   wordpress-page.html (same-origin rt-gate, no iframe, crawlable copy).
@@ -188,12 +189,21 @@ window.RTG_CONFIG = {
     return CALENDAR_URL + (CALENDAR_URL.indexOf('?') === -1 ? '?' : '&') + params.join('&');
   }
 
-  // If the form cannot load, the page still books: one button that opens the
-  // calendar inline, so book_call can still fire. Never a link off-site.
+  // If the form cannot load, the page still books: one plain link to the
+  // calendar. With analytics consent the click opens the calendar inline
+  // instead (openCalendar); without it the link goes to Calendly's own site.
+  // data-rt-cta makes the site click listener fire cta_click, so the click
+  // handler below does not fire it again.
   function renderFallback(){
-    container.innerHTML = '<button type="button" class="rt-bac-direct">Pick a time to talk</button>';
-    var btn = container.querySelector('.rt-bac-direct');
-    if (btn) btn.addEventListener('click', function(){ goToCalendar(calendarUrl({})); });
+    var url = calendarUrl({});
+    container.innerHTML = '<a class="rt-bac-direct" data-rt-cta="book-a-call-calendar" href="' + escAttr(url) + '">Pick a time to talk</a>';
+    var link = container.querySelector('.rt-bac-direct');
+    if (!link) return;
+    link.addEventListener('click', function(e){
+      if (!consented()) return;
+      e.preventDefault();
+      openCalendar(url);
+    });
   }
 
   // Always via /gate/{asset}: it returns this asset's own mapping_id, and the
@@ -312,20 +322,35 @@ window.RTG_CONFIG = {
     });
   }
 
-  // The calendar opens inline on this page, not by redirect: Calendly's
-  // `calendly.event_scheduled` message only reaches a parent page, and the
-  // site listener (assets/php/functions.php) turns it into `book_call`.
-  // `cta_click` still records the hand-off.
+  // The consent rule lives in window.rtConsent (assets/php/functions.php,
+  // priority 1). Without it, nothing is treated as consented.
+  function consented(){
+    try { return !!(window.rtConsent && window.rtConsent.analytics()); } catch (e) { return false; }
+  }
+
+  // Calendly's frame can set Calendly's cookies inside this page, so it is an
+  // embed under AGENTS.md "Consent and analytics": it loads only while
+  // rtConsent.analytics() is true. Inline, Calendly's `calendly.event_scheduled`
+  // message reaches this page and the site listener (assets/php/functions.php)
+  // turns it into `book_call`. Without consent the visitor goes to Calendly's
+  // own site, as before the embed, and no `book_call` fires.
+  function openCalendar(url) {
+    if (!url) return;
+    var card = document.getElementById('rtBacFormContainer');
+    if (!card || !consented()) { window.location.href = url; return; }
+    var src = url + (url.indexOf('?') === -1 ? '?' : '&') + 'embed_domain=' + encodeURIComponent(window.location.hostname) + '&embed_type=Inline';
+    card.innerHTML = '<iframe class="rt-bac-cal" title="Pick a time to talk" src="' + escAttr(src) + '" width="100%" height="700" frameborder="0"></iframe>';
+  }
+
+  // After the form: record the hand-off (rtTrack obeys Consent Mode), then open
+  // the calendar.
   function goToCalendar(url) {
     try {
       if (typeof window.rtTrack === 'function') {
         window.rtTrack('cta_click', { cta: 'book-a-call-calendar', location: window.location.pathname });
       }
     } catch (err) {}
-    var src = url + (url.indexOf('?') === -1 ? '?' : '&') + 'embed_domain=' + encodeURIComponent(window.location.hostname) + '&embed_type=Inline';
-    var card = document.getElementById('rtBacFormContainer');
-    if (!card) { window.location.href = url; return; }
-    card.innerHTML = '<iframe class="rt-bac-cal" title="Pick a time to talk" src="' + escAttr(src) + '" width="100%" height="700" frameborder="0"></iframe>';
+    openCalendar(url);
   }
 
   if (!ASSET_SLUG) { renderFallback(); return; }

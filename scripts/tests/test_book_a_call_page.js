@@ -1,6 +1,8 @@
 // Checks for book-a-call/wordpress-page.html, the LinkedIn campaign landing
 // page that hands the visitor to Tracey's Calendly after an RT Gate submit:
-// inline (a Calendly iframe) only with analytics consent, otherwise by redirect.
+// inline (a Calendly iframe) after the form, whose required privacy-policy
+// checkbox is the consent; without the form, only with analytics consent,
+// otherwise by redirect.
 //
 // Package-free: static checks on the committed HTML, plus the page's own
 // calendarUrl() executed in a vm sandbox.
@@ -36,7 +38,7 @@ check('submit carries mapping_id', /payload\.mapping_id = Number\(schema\.mappin
 const submitIdx = text.indexOf("API_BASE + '/submit'");
 const catchIdx = text.indexOf('.catch(', submitIdx);
 const catchBody = text.slice(catchIdx, text.indexOf('});', catchIdx));
-check('submit failure still goes to the calendar', catchIdx !== -1 && /goToCalendar\(next\)/.test(catchBody));
+check('submit failure still goes to the calendar', catchIdx !== -1 && /goToCalendar\(next, agreed\)/.test(catchBody));
 check('schema failure renders the direct calendar link', /\.catch\(renderFallback\)/.test(text) && text.includes('rt-bac-direct'));
 const fbBody = text.slice(text.indexOf('function renderFallback'), text.indexOf('// Always via /gate/'));
 check('fallback is a plain link to the calendar (works without consent)', /<a class="rt-bac-direct"[^\n]*href="' \+ escAttr\(url\)/.test(fbBody));
@@ -46,7 +48,8 @@ const iframeLines = text.split('\n').filter(l => /<iframe/.test(l));
 check('exactly one place builds the Calendly iframe', iframeLines.length === 1);
 const openBody = extractFunction('openCalendar') || '';
 check('the iframe is built only inside openCalendar', openBody.includes('<iframe'));
-check('openCalendar redirects instead of embedding without consent', /if \(!card \|\| !consented\(\)\) \{ window\.location\.href = url; return; \}/.test(openBody));
+check('openCalendar redirects instead of embedding without consent (checkbox or analytics)', /if \(!card \|\| !\(agreed \|\| consented\(\)\)\) \{ window\.location\.href = url; return; \}/.test(openBody));
+check('the checkbox consent is the ticked rtBacConsent box', /var agreed = !!\(consent && consent\.checked\);/.test(text));
 check('consented() asks rtConsent.analytics() and nothing else',
   /window\.rtConsent\.analytics\(\)/.test(extractFunction('consented') || '')
   && !/rt_consent|rt_region|globalPrivacyControl/.test(text));
@@ -106,13 +109,14 @@ function scriptBlocks() {
 // consent: true / false = what rtConsent.analytics() returns; 'missing' = no
 // window.rtConsent; 'throws' = analytics() throws. failGate: the gate fetch
 // fails, so the page renders the fallback link instead of the form.
-async function runSubmit({ failSubmit = false, consent = true, failGate = false } = {}) {
-  const tag = ' [consent=' + consent + (failSubmit ? ', submit fails' : '') + (failGate ? ', gate fails' : '') + ']';
+// noCheckbox: the gate schema has no consent_text, so no checkbox renders.
+async function runSubmit({ failSubmit = false, consent = true, failGate = false, noCheckbox = false } = {}) {
+  const tag = ' [consent=' + consent + (failSubmit ? ', submit fails' : '') + (failGate ? ', gate fails' : '') + (noCheckbox ? ', no checkbox' : '') + ']';
   const check = (label, cond) => checkTop(label + tag, cond);
   const schema = {
     form_id: 2,
     mapping_id: '17',
-    consent_text: 'I agree to the privacy policy',
+    consent_text: noCheckbox ? '' : 'I agree to the privacy policy',
     fields: [
       { key: 'first_name', type: 'text', label: 'First name', required: true },
       { key: 'last_name', type: 'text', label: 'Last name', required: true },
@@ -148,7 +152,7 @@ async function runSubmit({ failSubmit = false, consent = true, failGate = false 
   const els = {
     rtBacFormContainer: container,
     rtBacForm: form,
-    rtBacConsent: { checked: true, classList: classList() },
+    rtBacConsent: noCheckbox ? null : { checked: true, classList: classList() },
     rtBacResponse: { className: '', textContent: '' },
   };
   const document = {
@@ -183,6 +187,8 @@ async function runSubmit({ failSubmit = false, consent = true, failGate = false 
 
   const settle = async (cond) => { for (let i = 0; i < 50 && !cond(); i++) await new Promise(r => setImmediate(r)); };
   const consented = consent === true;
+  // After the form, the ticked checkbox is the consent; with no checkbox, analytics decides.
+  const inline = noCheckbox ? consented : true;
   const frameOf = () => {
     const fm = /<iframe[^>]* src="([^"]+)"/.exec(container.innerHTML);
     return fm ? fm[1].replace(/&amp;/g, '&') : '';
@@ -218,7 +224,7 @@ async function runSubmit({ failSubmit = false, consent = true, failGate = false 
   await settle(() => /<iframe/.test(container.innerHTML) || window.location.href !== '');
   const frameSrc = frameOf();
   let dest = null;
-  if (consented) {
+  if (inline) {
     check('with consent the calendar renders inline, no full-page redirect', !!frameSrc && window.location.href === '');
     // A full-page redirect can never deliver calendly.event_scheduled to the site.
     dest = frameSrc ? new URL(frameSrc) : null;
@@ -262,6 +268,8 @@ const cases = [
   { consent: 'throws' },
   { consent: true, failGate: true },
   { consent: false, failGate: true },
+  { consent: false, noCheckbox: true },
+  { consent: true, noCheckbox: true },
 ];
 cases.reduce((p, c) => p.then(() => runSubmit(c)), Promise.resolve())
   .catch((err) => { failures += 1; console.error('FAIL: ' + file + ': submit handler threw: ' + (err && err.stack || err)); })

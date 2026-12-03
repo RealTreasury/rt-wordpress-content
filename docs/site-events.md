@@ -27,7 +27,7 @@ whose value looks like an email address (a visitor can type one into a search bo
 | `search` | Portal or market-chart search settles | `search_term`, `surface` | no |
 | `vendor_view` | A vendor profile opens (`view_type=profile`), or a card's outbound vendor link is clicked (`view_type=vendor_link`) | `vendor`, `category`, `view_type`, `surface` | no |
 | `filter_apply` | A portal or chart filter changes | `filter`, `value`, `surface` | no |
-| `cta_click` | Any element with `data-rt-cta="<name>"` (optional `data-rt-cta-location`), or any Calendly or Microsoft Bookings link. Also fired on /book-a-call/ (`cta=book-a-call-calendar`) when the calendar opens: inline with analytics consent, where the embed's booking message then fires `book_call`, otherwise on Calendly's site; see `docs/book-a-call.md` | `cta`, `location` | no |
+| `cta_click` | Any element with `data-rt-cta="<name>"` (optional `data-rt-cta-location`), or any Calendly or Microsoft Bookings link. Also fired on /book-a-call/ (`cta=book-a-call-calendar`) when the calendar opens: inline after the form (its checkbox is the consent) or, without the form, with analytics consent, where the embed's booking message then fires `book_call`, otherwise on Calendly's site; see `docs/book-a-call.md` | `cta`, `location` | no |
 
 `surface` is `portal` or `market`. Add a CTA by putting `data-rt-cta` on the link or button; no
 script change is needed.

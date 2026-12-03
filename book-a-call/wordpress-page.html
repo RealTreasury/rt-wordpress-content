@@ -1,8 +1,11 @@
 <!--
   /book-a-call/ — landing page for the LinkedIn ad campaign (November 30, 2026).
 
-  One job: collect a short RT Gate form, then send the visitor straight to
-  Tracey's Calendly with name, email and the ad's UTM tags carried across.
+  One job: collect a short RT Gate form, then open Tracey's Calendly with
+  name, email and the ad's UTM tags carried across, inline on this page. The
+  form's required checkbox (accept the privacy policy, which names the
+  Calendly embed) is the consent for the frame. Without the form, the frame
+  needs analytics consent (rtConsent.analytics()); otherwise Calendly's own site.
 
   WordPress-native page, same pattern as treasury-tech-selection/guidebook/
   wordpress-page.html (same-origin rt-gate, no iframe, crawlable copy).
@@ -71,6 +74,7 @@ window.RTG_CONFIG = {
     .rt-bac .rt-bac-lede-2 { margin-top: 14px; }
 
     /* ---- Form card ---- */
+    .rt-bac-cal { display: block; width: 100%; min-height: 700px; border: 0; }
     .rt-bac-card { min-width: 0; background: var(--bac-white); border: 1px solid var(--bac-rule); border-radius: 8px; padding: 16px 20px 16px; scroll-margin-top: 150px; }
     .rt-bac .rt-bac-card-h { margin: 0 0 2px; font-size: 1.15rem; font-weight: 700; color: var(--bac-black); }
     .rt-bac-card-sub { margin: 0 0 10px; font-size: 0.86rem; color: var(--bac-gray); }
@@ -187,9 +191,21 @@ window.RTG_CONFIG = {
     return CALENDAR_URL + (CALENDAR_URL.indexOf('?') === -1 ? '?' : '&') + params.join('&');
   }
 
-  // If the form cannot load, the page still books: one button to the calendar.
+  // If the form cannot load, the page still books: one plain link to the
+  // calendar. With analytics consent the click opens the calendar inline
+  // instead (openCalendar); without it the link goes to Calendly's own site.
+  // data-rt-cta makes the site click listener fire cta_click, so the click
+  // handler below does not fire it again.
   function renderFallback(){
-    container.innerHTML = '<a class="rt-bac-direct" href="' + escAttr(calendarUrl({})) + '">Pick a time to talk</a>';
+    var url = calendarUrl({});
+    container.innerHTML = '<a class="rt-bac-direct" data-rt-cta="book-a-call-calendar" href="' + escAttr(url) + '">Pick a time to talk</a>';
+    var link = container.querySelector('.rt-bac-direct');
+    if (!link) return;
+    link.addEventListener('click', function(e){
+      if (!consented()) return;
+      e.preventDefault();
+      openCalendar(url);
+    });
   }
 
   // Always via /gate/{asset}: it returns this asset's own mapping_id, and the
@@ -285,6 +301,9 @@ window.RTG_CONFIG = {
       if (resp) { resp.className = 'rtg-response'; resp.textContent = 'Opening the calendar…'; }
 
       var next = calendarUrl(collected);
+      // The ticked checkbox accepts the privacy policy, which says the
+      // calendar opens on this page; it is the consent for Calendly's frame.
+      var agreed = !!(consent && consent.checked);
       var payload = { form_id: schema.form_id, fields: collected, consent: true, honeypot: '' };
       if (schema.mapping_id) payload.mapping_id = Number(schema.mapping_id);
       var LE = leadEvents();
@@ -298,14 +317,46 @@ window.RTG_CONFIG = {
           if (LE) {
             try { LE.trackLead({ formId: schema.form_id, asset: ASSET_SLUG, contactRequest: collected }); } catch (err) {}
           }
-          window.location.href = next;
+          goToCalendar(next, agreed);
         })
         .catch(function(err){
           // Booking beats capture: go to the calendar anyway.
           if (window.console) { console.warn('RTG submit failed; continuing to calendar.', err); }
-          window.location.href = next;
+          goToCalendar(next, agreed);
         });
     });
+  }
+
+  // The consent rule lives in window.rtConsent (assets/php/functions.php,
+  // priority 1). Without it, nothing is treated as consented.
+  function consented(){
+    try { return !!(window.rtConsent && window.rtConsent.analytics()); } catch (e) { return false; }
+  }
+
+  // Calendly's frame can set Calendly's cookies inside this page, so it is an
+  // embed under AGENTS.md "Consent and analytics": it loads only with consent.
+  // `agreed` is the form's ticked privacy-policy checkbox; without the form,
+  // rtConsent.analytics() decides. Inline, Calendly's `calendly.event_scheduled`
+  // message reaches this page and the site listener (assets/php/functions.php)
+  // turns it into `book_call`. Without consent the visitor goes to Calendly's
+  // own site, as before the embed, and no `book_call` fires.
+  function openCalendar(url, agreed) {
+    if (!url) return;
+    var card = document.getElementById('rtBacFormContainer');
+    if (!card || !(agreed || consented())) { window.location.href = url; return; }
+    var src = url + (url.indexOf('?') === -1 ? '?' : '&') + 'embed_domain=' + encodeURIComponent(window.location.hostname) + '&embed_type=Inline';
+    card.innerHTML = '<iframe class="rt-bac-cal" title="Pick a time to talk" src="' + escAttr(src) + '" width="100%" height="700" frameborder="0"></iframe>';
+  }
+
+  // After the form: record the hand-off (rtTrack obeys Consent Mode), then open
+  // the calendar.
+  function goToCalendar(url, agreed) {
+    try {
+      if (typeof window.rtTrack === 'function') {
+        window.rtTrack('cta_click', { cta: 'book-a-call-calendar', location: window.location.pathname });
+      }
+    } catch (err) {}
+    openCalendar(url, agreed);
   }
 
   if (!ASSET_SLUG) { renderFallback(); return; }

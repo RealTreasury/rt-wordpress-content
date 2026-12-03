@@ -298,14 +298,25 @@ window.RTG_CONFIG = {
           if (LE) {
             try { LE.trackLead({ formId: schema.form_id, asset: ASSET_SLUG, contactRequest: collected }); } catch (err) {}
           }
-          window.location.href = next;
+          goToCalendar(next);
         })
         .catch(function(err){
           // Booking beats capture: go to the calendar anyway.
           if (window.console) { console.warn('RTG submit failed; continuing to calendar.', err); }
-          window.location.href = next;
+          goToCalendar(next);
         });
     });
+  }
+
+  // The visitor leaves for Calendly, so the booking-complete message that fires
+  // `book_call` never reaches this page. Record the hand-off instead.
+  function goToCalendar(url) {
+    try {
+      if (typeof window.rtTrack === 'function') {
+        window.rtTrack('cta_click', { cta: 'book-a-call-calendar', location: window.location.pathname });
+      }
+    } catch (err) {}
+    window.location.href = url;
   }
 
   if (!ASSET_SLUG) { renderFallback(); return; }

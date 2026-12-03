@@ -34,7 +34,7 @@ check('submit carries mapping_id', /payload\.mapping_id = Number\(schema\.mappin
 const submitIdx = text.indexOf("API_BASE + '/submit'");
 const catchIdx = text.indexOf('.catch(', submitIdx);
 const catchBody = text.slice(catchIdx, text.indexOf('});', catchIdx));
-check('submit failure still goes to the calendar', catchIdx !== -1 && /window\.location\.href = next/.test(catchBody));
+check('submit failure still goes to the calendar', catchIdx !== -1 && /goToCalendar\(next\)/.test(catchBody));
 check('schema failure renders the direct calendar button', /\.catch\(renderFallback\)/.test(text) && text.includes('rt-bac-direct'));
 
 // --- WordPress texturize: && on an HTML-building line becomes &#038;&#038; ---

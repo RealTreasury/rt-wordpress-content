@@ -83,3 +83,7 @@ Tracey" button instead of the form.
 - **Calendly event.** Uses Tracey's existing `30min` event, the same one as the guide
   thank-you page. A dedicated event type would separate campaign bookings in Calendly;
   the UTM tags already do that in the booking record.
+
+## Booking events
+
+`book_call` does not fire for this page: the visitor leaves for Calendly by full-page redirect, so the booking-complete message never reaches the site. The page fires `cta_click` (`cta=book-a-call-calendar`) just before the redirect. Count completed bookings in Calendly.

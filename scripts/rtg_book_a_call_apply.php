@@ -141,7 +141,7 @@ if ( $apply && $page_id ) {
 	update_post_meta( $page_id, '_yoast_wpseo_meta-robots-noindex', '1' );
 	update_post_meta( $page_id, 'jetpack_seo_noindex', '1' );
 	update_post_meta( $page_id, '_yoast_wpseo_title', 'Book a Call with Real Treasury | Independent Treasury Technology Advice' );
-	update_post_meta( $page_id, '_yoast_wpseo_metadesc', 'Book 30 minutes with Tracey Knight, Principal at Real Treasury. Vendor-independent advice on treasury technology selection and implementation.' );
+	update_post_meta( $page_id, '_yoast_wpseo_metadesc', 'Book 30 minutes with Tracey Knight, Principal at Real Treasury. We are unbiased, vendor-agnostic, and take no commissions, referral fees, or kickbacks from vendors.' );
 	$refs = array();
 	preg_match_all( '/wp:block \{"ref":(\d+)\}/', (string) get_post_field( 'post_content', $page_id ), $refs );
 	echo 'page ' . $page_id . ' pattern refs: ' . implode( ',', $refs[1] ) . "\n";

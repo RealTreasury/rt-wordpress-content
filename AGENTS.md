@@ -222,6 +222,9 @@ banner deletes the HubSpot cookies and calls `_hsp` `revokeCookieConsent`, and
 `rtSource()` returns the HubSpot visitor ID (`hutk`) only with consent, never
 storing it.
 
+The manual guide feedback release and offline check of saved public HTML are in
+`docs/hubspot-tracking-2026-10.md`, "Guide feedback publication status".
+
 ## Legal pages
 
 `privacy-policy/`, `cookie-policy/` and `terms-of-service/` are `page`-mode

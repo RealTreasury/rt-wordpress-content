@@ -27,6 +27,21 @@ assert.strictEqual(blocks.length, 1, 'feedback page: expected exactly one inline
 const script = blocks[0];
 assert.ok(!script.includes('&&'), 'feedback page: && in inline JS is mangled by WP texturize');
 
+const [readback, ...extraArgs] = process.argv.slice(2);
+if ((readback !== undefined && readback !== '--readback') || extraArgs.length) {
+  console.error('Usage: node scripts/tests/test_guide_feedback_page.js [--readback < feedback.html]');
+  process.exit(2);
+}
+if (readback) {
+  // WordPress adds other scripts. Compare the feedback script as text and run only the repo copy.
+  const served = fs.readFileSync(0, 'utf8');
+  const matches = [...served.matchAll(/<!--[\s\S]*?-->|<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
+  const feedbackScripts = matches.filter(([, attrs, body]) => attrs?.trim() === '' && body.includes('rtGbfbForm'));
+  assert.strictEqual(feedbackScripts.length, 1, 'read-back: expected exactly one inline feedback script');
+  assert.ok(feedbackScripts[0][2].replace(/\r\n?/g, '\n').trim() === script.trim(),
+    'read-back: the served feedback script differs from the repository version');
+}
+
 const PORTAL_ID = '247523747';
 const FORM_GUID = 'de7e1b1b-546f-4d4d-b8d1-bcb50c0f6f81';
 const ENDPOINT = `https://api.hsforms.com/submissions/v3/integration/submit/${PORTAL_ID}/${FORM_GUID}`;
@@ -264,5 +279,27 @@ const addr = (call) => call.body.fields.find((f) => f.name === 'email').value;
     assert.strictEqual(p.els.rtGbfbDone.hidden, true);
   }
 
-  console.log('guide feedback page: all checks passed');
+  // ---- --readback: accepts the saved page, rejects a stale or ambiguous one ---------
+  if (!readback) {
+    const { spawnSync } = require('child_process');
+    const runReadback = (input) => spawnSync(process.execPath, [__filename, '--readback'], { input, encoding: 'utf8' });
+    const crlf = (s) => s.replace(/\n/g, '\r\n');
+    const wrap = (body) => '<html><head><script src="/wp-includes/js/jquery.js"></script>\n'
+      + '<!-- cached copy: <script>var rtGbfbForm = "old";</script> -->\n'
+      + '<script type="text/javascript">var rtGbfbForm = "theme";</script>\n'
+      + `</head><body>${body}</body></html>\n`;
+    const good = runReadback(wrap(`<script>\r\n${crlf(script)}\r\n</script >`));
+    assert.strictEqual(good.status, 0, `read-back: saved copy (CRLF, other scripts, commented copy) must pass\n${good.stderr}`);
+    const stale = runReadback(wrap(`<script>${script.replace('rtGbfbForm', 'rtGbfbForm ')}</script>`));
+    assert.notStrictEqual(stale.status, 0, 'read-back: a stale feedback script must fail');
+    assert.ok(stale.stderr.includes('differs from the repository version'), 'read-back: stale copy reported as a difference');
+    const twice = runReadback(wrap(`<script>${script}</script><script>${script}</script>`));
+    assert.notStrictEqual(twice.status, 0, 'read-back: two feedback scripts must fail');
+    assert.ok(twice.stderr.includes('expected exactly one inline feedback script'), 'read-back: duplicate reported');
+    const missing = runReadback(wrap(''));
+    assert.notStrictEqual(missing.status, 0, 'read-back: a page without the feedback script must fail');
+    assert.ok(missing.stderr.includes('expected exactly one inline feedback script'), 'read-back: missing script reported');
+  }
+
+  console.log(readback ? 'guide feedback page: saved script matches and all checks passed' : 'guide feedback page: all checks passed');
 })().catch((e) => { console.error(e); process.exit(1); });

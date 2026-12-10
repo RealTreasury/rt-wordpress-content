@@ -27,6 +27,21 @@ assert.strictEqual(blocks.length, 1, 'feedback page: expected exactly one inline
 const script = blocks[0];
 assert.ok(!script.includes('&&'), 'feedback page: && in inline JS is mangled by WP texturize');
 
+const [readback, ...extraArgs] = process.argv.slice(2);
+if ((readback !== undefined && readback !== '--readback') || extraArgs.length) {
+  console.error('Usage: node scripts/tests/test_guide_feedback_page.js [--readback < feedback.html]');
+  process.exit(2);
+}
+if (readback) {
+  // WordPress adds other scripts. Compare the feedback script as text and run only the repo copy.
+  const served = fs.readFileSync(0, 'utf8');
+  const matches = [...served.matchAll(/<!--[\s\S]*?-->|<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
+  const feedbackScripts = matches.filter(([, attrs, body]) => attrs?.trim() === '' && body.includes('rtGbfbForm'));
+  assert.strictEqual(feedbackScripts.length, 1, 'read-back: expected exactly one inline feedback script');
+  assert.ok(feedbackScripts[0][2].replace(/\r\n?/g, '\n').trim() === script.trim(),
+    'read-back: the served feedback script differs from the repository version');
+}
+
 const PORTAL_ID = '247523747';
 const FORM_GUID = 'de7e1b1b-546f-4d4d-b8d1-bcb50c0f6f81';
 const ENDPOINT = `https://api.hsforms.com/submissions/v3/integration/submit/${PORTAL_ID}/${FORM_GUID}`;
@@ -264,5 +279,5 @@ const addr = (call) => call.body.fields.find((f) => f.name === 'email').value;
     assert.strictEqual(p.els.rtGbfbDone.hidden, true);
   }
 
-  console.log('guide feedback page: all checks passed');
+  console.log(readback ? 'guide feedback page: saved script matches and all checks passed' : 'guide feedback page: all checks passed');
 })().catch((e) => { console.error(e); process.exit(1); });

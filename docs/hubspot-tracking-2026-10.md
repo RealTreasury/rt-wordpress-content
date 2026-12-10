@@ -209,6 +209,37 @@ hours is fine, under-disclosure is not.
 7. **Publish the GTM tag last**, as container version 13. No GTM change is needed for the US
    default: tags 5, 12 and HubSpot keep requiring `analytics_storage`, and the theme grants it.
 
+## Guide feedback publication status
+
+**Blocked as of December 10, 2026 (rtai-gfeyk, PR #940 step 2 of 5).** The intended
+outcome is for the public guide feedback page to remove `?email=` from the address
+bar and send a HubSpot visitor ID only when analytics consent allows it and the
+reader types an address different from the one in the link. The update is in the
+repository. The October 2 copy was the last live version reported in the handoff.
+
+The available task record has no answer authorizing the production write. The
+task is restricted to an offline checkout with no saved public response, so the
+current live version is unverified. The affected dependency is the manual
+production WordPress publish for `guide-feedback` (post 4948). Visitor IDs also
+depend on the live theme's consent-gated `rtSource()`.
+
+At the December 15, 2026 review, check for a recorded answer and save a fresh
+public response from `https://realtreasury.com/treasury-tech-selection-guide/feedback/`
+without query parameters. If the response is stale and a production publish is
+authorized, follow step 4 and repeat the public read-back. If the answer was to
+skip or defer, honor it.
+
+From the checkout for the release, verify the saved HTML offline:
+
+```bash
+node scripts/tests/test_guide_feedback_page.js --readback < feedback-readback.html
+```
+
+The check compares the page's inline feedback script with the repository version,
+then exercises URL cleanup and visitor-ID handling with a stubbed HubSpot request.
+Keep the public response and passing output as publication evidence. The check
+does not send a rating or verify a HubSpot submission.
+
 ## Live verification (after the GTM publish)
 
 We cannot change our own IP, and from here the site sees us as US. Test the other paths by setting
